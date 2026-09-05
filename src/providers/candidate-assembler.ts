@@ -96,6 +96,7 @@ export function assembleCandidate(
     mint: bundle.discovery.mint,
     symbol: bundle.discovery.symbol.trim(),
     detectedAt: bundle.discovery.detectedAt,
+    observedAt: new Date(oldest).toISOString(),
     ageMinutes,
     priceUsd: bundle.market.priceUsd,
     liquidityUsd: bundle.market.liquidityUsd,

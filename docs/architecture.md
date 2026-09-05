@@ -2,7 +2,7 @@
 
 ## Trust boundary
 
-Market and social inputs are untrusted. The pipeline validates freshness, numeric integrity, identity, and duplicate mints before any agent score can influence a decision. A stale or malformed candidate fails closed.
+Market and social inputs are untrusted. The pipeline validates freshness, numeric integrity, identity, and duplicate observations before any agent score can influence a decision. A stale or malformed candidate fails closed.
 
 ```text
 untrusted candidate
@@ -50,7 +50,7 @@ This detects later editing; it is not equivalent to an externally anchored or cr
 
 ## Execution-readiness boundary
 
-Version 0.2 adds a separate execution lane. The supported runtime stops at shadow simulation; `src/live.ts` still throws and the shipped approval, signer, and broadcaster adapters cannot authorize a transaction.
+Version 0.3 retains the separate execution-readiness lane introduced in 0.2. The supported runtime stops at shadow simulation; `src/live.ts` still throws and the shipped approval, signer, and broadcaster adapters cannot authorize a transaction.
 
 ```text
 fresh provider observations
@@ -83,3 +83,13 @@ The policy fingerprint includes the live-enabled state and every execution limit
 The in-memory replay guard is adequate only for deterministic tests and one-process shadow runs. A future distributed deployment must replace it with an atomic durable claim store.
 
 If a broadcaster times out or returns an invalid receipt after accepting a signed transaction, the outcome is `unknown`, the replay claim remains consumed, and reconciliation is mandatory. The system must never classify an ambiguous submission as safely blocked and retry it blindly.
+
+## Provider and shadow-data boundary
+
+The Helius adapter uses only allowlisted read methods. It combines DAS `getAsset`, largest token accounts, token supply, and the current slot to derive authority state and a top-ten holder concentration. The Jupiter adapter reads Tokens V2 and Price V3, requires the exact requested mint, cross-checks the two reported prices within 2%, and rejects missing audit or five-minute trading fields.
+
+Helius and Jupiter snapshots are compared before use. Authority disagreement, excessive concentration disagreement, mint mismatch, or a Jupiter suspicious-token flag fails closed. Neither source is allowed to invent deployer history, bonding-curve progress, or social activity; those require independent providers before a live candidate is complete.
+
+Provider contract fixtures are sanitized and deterministic. Live responses must be recorded separately with collection timestamps and reviewed for schema changes before being promoted into replay datasets.
+
+Shadow mode uses the normal decision and risk pipeline with recorded provider observations, creates paper fills only, appends to a hash-chained journal, and atomically claims each mint/observation tuple on disk. A second process using the same claim directory cannot process the same observation again, while a genuinely newer observation remains eligible.

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "DemoMintSafe1111111111111111111111111111111",
+    "symbol": "AETH",
+    "createdAt": "2026-09-05T11:45:00.000Z",
+    "updatedAt": "2026-09-05T12:00:55.000Z",
+    "firstPool": { "createdAt": "2026-09-05T11:47:00.000Z" },
+    "usdPrice": 0.0042,
+    "mcap": 310000,
+    "liquidity": 48000,
+    "holderCount": 850,
+    "organicScore": 82.5,
+    "organicScoreLabel": "high",
+    "isVerified": true,
+    "audit": {
+      "mintAuthorityDisabled": true,
+      "freezeAuthorityDisabled": true,
+      "topHoldersPercentage": 21
+    },
+    "stats5m": { "buyVolume": 18000, "sellVolume": 10000 }
+  }
+]

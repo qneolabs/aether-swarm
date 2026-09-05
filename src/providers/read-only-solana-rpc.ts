@@ -1,5 +1,7 @@
 const READ_ONLY_METHODS = new Set([
   "getAccountInfo",
+  "getAsset",
+  "getAssetBatch",
   "getBalance",
   "getBlockTime",
   "getLatestBlockhash",
@@ -11,7 +13,11 @@ const READ_ONLY_METHODS = new Set([
   "getTransaction"
 ]);
 
-type FetchLike = (input: string, init: RequestInit) => Promise<Response>;
+export type RpcFetchLike = (input: string, init: RequestInit) => Promise<Response>;
+
+export interface SolanaRpcReader {
+  call<T>(method: string, params?: unknown): Promise<T>;
+}
 
 interface JsonRpcResponse<T> {
   jsonrpc?: string;
@@ -25,7 +31,7 @@ export class ReadOnlySolanaRpcClient {
 
   constructor(
     endpoint: string,
-    private readonly fetcher: FetchLike = fetch,
+    private readonly fetcher: RpcFetchLike = fetch,
     private readonly timeoutMs = 5_000,
     private readonly maxResponseBytes = 1_000_000
   ) {
@@ -35,7 +41,7 @@ export class ReadOnlySolanaRpcClient {
     if (!Number.isInteger(maxResponseBytes) || maxResponseBytes <= 0) throw new Error("RPC response limit must be a positive integer");
   }
 
-  async call<T>(method: string, params: unknown[] = []): Promise<T> {
+  async call<T>(method: string, params: unknown = []): Promise<T> {
     if (!READ_ONLY_METHODS.has(method)) throw new Error(`Solana RPC method is not allowed in read-only mode: ${method}`);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
@@ -57,9 +63,13 @@ export class ReadOnlySolanaRpcClient {
       } catch {
         throw new Error("Solana RPC returned invalid JSON");
       }
-      if (payload.error) throw new Error(`Solana RPC error ${payload.error.code ?? "unknown"}: ${payload.error.message ?? "unknown error"}`);
+      if (payload.error) throw new Error(`Solana RPC returned error code ${payload.error.code ?? "unknown"}`);
       if (!("result" in payload)) throw new Error("Solana RPC response is missing a result");
       return payload.result as T;
+    } catch (error) {
+      if (error instanceof Error && error.message.startsWith("Solana RPC")) throw error;
+      if (error instanceof DOMException && error.name === "AbortError") throw new Error("Solana RPC request timed out");
+      throw new Error("Solana RPC network request failed");
     } finally {
       clearTimeout(timeout);
     }

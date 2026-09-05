@@ -3,6 +3,7 @@ import { SwarmPipeline } from "../core/pipeline.js";
 import { HashChainedJournal, verifyJournal } from "../core/journal.js";
 import { PaperBroker } from "../core/paper-broker.js";
 import { loadConfig } from "../config/load-config.js";
+import { loadLocalEnvironment } from "../config/local-env.js";
 import { SAMPLE_CANDIDATES } from "../data/sample-candidates.js";
 import type { PortfolioState } from "../domain/types.js";
 
@@ -15,14 +16,14 @@ const portfolio: PortfolioState = {
   killSwitch: false
 };
 
-const config = loadConfig();
+const config = loadConfig(await loadLocalEnvironment());
 const broker = new PaperBroker(config.paperSlippageBps, config.paperFeeBps);
-const referenceTime = new Date(SAMPLE_CANDIDATES.at(-1)!.detectedAt);
+const referenceTime = new Date(Math.max(...SAMPLE_CANDIDATES.map((candidate) => Date.parse(candidate.observedAt))));
 const pipeline = new SwarmPipeline(broker, config.risk, () => referenceTime);
 const journalPath = resolve("runtime", "paper-trades-v2.jsonl");
 const journal = await HashChainedJournal.open(journalPath);
 
-console.log("Aether Swarm v0.2 — PAPER MODE ONLY\n");
+console.log("Aether Swarm v0.3 — PAPER MODE ONLY\n");
 for (const candidate of SAMPLE_CANDIDATES) {
   const result = pipeline.evaluate(candidate, portfolio);
   await journal.write({ candidate: candidate.symbol, result });

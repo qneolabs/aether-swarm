@@ -29,7 +29,7 @@ export class BacktestEngine {
 
     for (const scenario of scenarios) {
       validateBars(scenario.bars);
-      const now = new Date(scenario.candidate.detectedAt);
+      const now = new Date(scenario.candidate.observedAt);
       const portfolio: PortfolioState = {
         balanceUsd: startingBalanceUsd,
         equityUsd,

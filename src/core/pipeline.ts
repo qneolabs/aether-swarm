@@ -11,7 +11,7 @@ import type { PipelineResult, PortfolioState, TokenCandidate } from "../domain/t
 import { PaperBroker } from "./paper-broker.js";
 
 export class SwarmPipeline {
-  private readonly seenMints = new Set<string>();
+  private readonly seenObservations = new Set<string>();
 
   constructor(
     private readonly broker = new PaperBroker(),
@@ -40,17 +40,22 @@ export class SwarmPipeline {
     if (candidate.priceUsd === 0 || candidate.marketCapUsd === 0) preflightReasons.push("candidate price and market cap must be positive");
     if (!candidate.mint.trim() || !candidate.symbol.trim()) preflightReasons.push("candidate identity is incomplete");
     if (candidate.ageMinutes > this.limits.maxCandidateAgeMinutes) preflightReasons.push("candidate exceeds the maximum launch age");
+    const nowMs = this.now().getTime();
     const detectedAtMs = Date.parse(candidate.detectedAt);
-    const stalenessMs = this.now().getTime() - detectedAtMs;
+    const observedAtMs = Date.parse(candidate.observedAt);
+    const stalenessMs = nowMs - observedAtMs;
     if (!Number.isFinite(detectedAtMs)) preflightReasons.push("detectedAt is not a valid timestamp");
-    else if (stalenessMs < -60_000) preflightReasons.push("detectedAt is unexpectedly in the future");
+    else if (detectedAtMs > nowMs + 60_000) preflightReasons.push("detectedAt is unexpectedly in the future");
+    if (!Number.isFinite(observedAtMs)) preflightReasons.push("observedAt is not a valid timestamp");
+    else if (stalenessMs < -60_000) preflightReasons.push("observedAt is unexpectedly in the future");
     else if (stalenessMs > this.limits.maxDataStalenessMinutes * 60_000) preflightReasons.push("candidate data is stale");
-    if (this.seenMints.has(candidate.mint)) preflightReasons.push("candidate mint has already been evaluated");
+    const observationId = `${candidate.mint}:${candidate.observedAt}`;
+    if (this.seenObservations.has(observationId)) preflightReasons.push("candidate observation has already been evaluated");
     const preflight = {
       passed: preflightReasons.length === 0,
       reasons: preflightReasons.length ? preflightReasons : ["candidate data is fresh, valid, and not duplicated"]
     };
-    if (preflight.passed) this.seenMints.add(candidate.mint);
+    if (preflight.passed) this.seenObservations.add(observationId);
 
     const findings = [
       runRadar(candidate),

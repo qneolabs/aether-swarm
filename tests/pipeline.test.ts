@@ -56,6 +56,35 @@ test("stale and duplicate candidates fail closed", () => {
   assert.match(stale.preflight.reasons.join(" "), /stale/i);
 });
 
+test("a newer observation of the same mint can be evaluated", () => {
+  const reusablePipeline = pipeline();
+  const first = reusablePipeline.evaluate(SAMPLE_CANDIDATES[0]!, healthyPortfolio);
+  const second = reusablePipeline.evaluate({
+    ...SAMPLE_CANDIDATES[0]!,
+    observedAt: "2026-09-05T12:00:55.000Z"
+  }, healthyPortfolio);
+  assert.equal(first.preflight.passed, true);
+  assert.equal(second.preflight.passed, true);
+});
+
+test("launch age and market-data freshness use separate timestamps", () => {
+  const fresh = pipeline().evaluate({
+    ...SAMPLE_CANDIDATES[0]!,
+    detectedAt: "2026-09-05T11:47:00.000Z",
+    observedAt: "2026-09-05T12:00:30.000Z"
+  }, healthyPortfolio);
+  assert.equal(fresh.preflight.passed, true);
+
+  const stale = pipeline().evaluate({
+    ...SAMPLE_CANDIDATES[0]!,
+    detectedAt: "2026-09-05T12:00:30.000Z",
+    observedAt: "2026-09-05T11:30:00.000Z",
+    ageMinutes: 0.5
+  }, healthyPortfolio);
+  assert.equal(stale.preflight.passed, false);
+  assert.match(stale.preflight.reasons.join(" "), /stale/i);
+});
+
 test("open-position cap prevents additional exposure", () => {
   const result = pipeline().evaluate(SAMPLE_CANDIDATES[0]!, {
     ...healthyPortfolio,

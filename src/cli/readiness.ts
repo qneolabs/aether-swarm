@@ -71,7 +71,7 @@ const executor = new GuardedExecutor(
 const execution = await executor.execute(intent, executionRisk, approval);
 
 console.log(JSON.stringify({
-  version: "0.2.0",
+  version: "0.3.0",
   decisionPipelineApproved: result.risk.approved,
   simulationAccepted: execution.simulation?.ok ?? false,
   liveExecutionEnabled: DEFAULT_EXECUTION_POLICY.liveExecutionEnabled,

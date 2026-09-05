@@ -47,6 +47,7 @@ test("candidate assembler requires fresh, time-aligned observations for one mint
   const candidate = assembleCandidate(bundle(), now);
   assert.equal(candidate.mint, "Mint111");
   assert.equal(candidate.ageMinutes, 5);
+  assert.equal(candidate.observedAt, "2026-09-05T12:00:50.000Z");
 
   const mismatched = bundle();
   mismatched.social.mint = "OtherMint";

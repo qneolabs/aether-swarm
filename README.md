@@ -2,7 +2,7 @@
 
 A safety-first reconstruction of the Grok **Aether Swarm Project blueprint**: a modular multi-agent research pipeline for evaluating newly launched Solana tokens.
 
-Version `0.2.0` adds an execution-readiness boundary while remaining deliberately **paper/shadow trading only**. It can assemble fresh provider observations and evaluate a simulated transaction, but the supported runtime cannot sign or broadcast real orders.
+Version `0.3.0` adds credential-safe Helius/Jupiter research clients and persistent shadow records while remaining deliberately **paper/shadow trading only**. It can assemble fresh provider observations and evaluate a simulated transaction, but the supported runtime cannot sign or broadcast real orders.
 
 ## What works
 
@@ -24,6 +24,8 @@ Version `0.2.0` adds an execution-readiness boundary while remaining deliberatel
 - Transaction simulation is checked for age, slot, blockhash, price impact, fees, and compute use.
 - Execution approval is bound to the intent, simulated transaction digest, policy fingerprint, and an independent quorum.
 - Replay protection permits an approved transaction to be claimed only once.
+- Helius and Jupiter safety observations must reach consensus before downstream use.
+- Durable file claims survive process restarts and use atomic create-if-absent semantics.
 
 ## Quick start
 
@@ -33,9 +35,24 @@ npm test
 npm run paper
 npm run backtest
 npm run readiness
+npm run shadow
+npm run providers:status
 ```
 
 The simulation writes `runtime/paper-trades-v2.jsonl`; the backtest writes `runtime/backtest-report.json`. This repository uses pnpm in CI, so `pnpm install` is preferred when available.
+
+## Read-only provider authentication
+
+Copy `.env.example` to the ignored `.env` file and set provider credentials locally. Do not commit the file or paste credentials into issues, logs, or chat.
+
+```dotenv
+HELIUS_API_KEY=your_helius_key
+JUPITER_API_KEY=your_jupiter_key
+```
+
+Helius requires an API key. Jupiter supports low-rate keyless prototyping, but a separately scoped key is expected for production shadow collection. `pnpm run providers:status` reports only whether each key exists; it never prints their values.
+
+The checked-in files under `fixtures/providers/` are sanitized contract fixtures, not live market observations. They let CI detect provider schema drift without network access or secrets.
 
 ## Architecture
 
@@ -71,6 +88,8 @@ RADAR --> SHIELD --> TRACER --> CURVE --> SIGNAL
 - The shipped signer and broadcaster adapters are disabled.
 - Private key material is intentionally absent from every interface.
 - Signed and unsigned transaction payloads are excluded from audit events.
+- Provider errors redact API key values.
+- Local `.env` parsing accepts only an explicit configuration allowlist.
 - `SHIELD` and `TRACER` have veto authority.
 - Social activity contributes only 10% of the score.
 - Default maximum position is 2% of equity.
@@ -86,19 +105,20 @@ RADAR --> SHIELD --> TRACER --> CURVE --> SIGNAL
 pnpm run validate
 pnpm run backtest
 pnpm run readiness
+pnpm run shadow
 ```
 
 GitHub Actions runs the same validation and retains the deterministic backtest report as a short-lived artifact. See [architecture](docs/architecture.md), [source review](docs/source-review.md), and [security policy](SECURITY.md).
 
 ## Roadmap
 
-1. Connect the provider interfaces to recorded Helius/Jupiter fixtures and test schema drift.
-2. Add replayable provider data with survivorship-bias, latency, and failed-transaction modeling.
-3. Add PostgreSQL persistence, external audit anchoring, and operational telemetry.
-4. Add a read-only dashboard and an out-of-process operator kill switch.
-5. Run shadow mode and paper mode for several weeks with reproducible reports.
-6. Threat-model and independently review the detached signer and approval service.
-7. Implement a restricted broadcaster only after the production execution gate is approved.
+1. Run authenticated read-only provider probes and record timestamped response fixtures.
+2. Supply independent deployer-history, bonding-curve, and social-signal providers without fabricating missing values.
+3. Add replayable provider data with survivorship-bias, latency, and failed-transaction modeling.
+4. Add PostgreSQL persistence, external audit anchoring, and operational telemetry.
+5. Add a read-only dashboard and an out-of-process operator kill switch.
+6. Run shadow mode and paper mode for several weeks with reproducible reports.
+7. Threat-model and independently review the detached signer and approval service before implementing a restricted broadcaster.
 
 ## Source material status
 

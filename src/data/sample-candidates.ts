@@ -4,7 +4,8 @@ export const SAMPLE_CANDIDATES: TokenCandidate[] = [
   {
     mint: "DemoMintSafe1111111111111111111111111111111",
     symbol: "AETH",
-    detectedAt: "2026-09-05T12:00:00.000Z",
+    detectedAt: "2026-09-05T11:47:00.000Z",
+    observedAt: "2026-09-05T12:00:50.000Z",
     ageMinutes: 14,
     priceUsd: 0.0042,
     liquidityUsd: 48_000,
@@ -21,7 +22,8 @@ export const SAMPLE_CANDIDATES: TokenCandidate[] = [
   {
     mint: "DemoMintRisk1111111111111111111111111111111",
     symbol: "RUGX",
-    detectedAt: "2026-09-05T12:01:00.000Z",
+    detectedAt: "2026-09-05T11:57:00.000Z",
+    observedAt: "2026-09-05T12:01:00.000Z",
     ageMinutes: 4,
     priceUsd: 0.0008,
     liquidityUsd: 6_000,

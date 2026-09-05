@@ -32,13 +32,13 @@ export interface ExecutionAuditSink {
 }
 
 export interface ReplayGuard {
-  claim(key: string): boolean;
+  claim(key: string): Promise<boolean>;
 }
 
 export class InMemoryReplayGuard implements ReplayGuard {
   private readonly claimed = new Set<string>();
 
-  claim(key: string): boolean {
+  async claim(key: string): Promise<boolean> {
     if (this.claimed.has(key)) return false;
     this.claimed.add(key);
     return true;
@@ -168,7 +168,7 @@ export class GuardedExecutor {
     if (approvalChecks.length > 0) return this.block(intent.id, approvalChecks, authorizedAt, simulation);
 
     const replayKey = `${intent.id}:${simulation.transactionDigest}`;
-    if (!this.replayGuard.claim(replayKey)) return this.block(intent.id, ["execution intent has already been claimed"], authorizedAt, simulation);
+    if (!await this.replayGuard.claim(replayKey)) return this.block(intent.id, ["execution intent has already been claimed"], authorizedAt, simulation);
 
     await this.audit.write({
       type: "signing_authorized",

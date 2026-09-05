@@ -26,7 +26,7 @@ function integerFromEnv(env: NodeJS.ProcessEnv, key: string, fallback: number, m
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const requestedLiveMode = env.LIVE_TRADING_ENABLED?.trim().toLowerCase();
   if (requestedLiveMode && requestedLiveMode !== "false" && requestedLiveMode !== "0") {
-    throw new Error("LIVE_TRADING_ENABLED cannot be enabled in the supported v0.2 runtime");
+    throw new Error("LIVE_TRADING_ENABLED cannot be enabled in the supported v0.3 runtime");
   }
   const config: AppConfig = {
     risk: {

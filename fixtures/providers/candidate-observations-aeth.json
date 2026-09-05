@@ -1,0 +1,34 @@
+{
+  "referenceTime": "2026-09-05T12:01:00.000Z",
+  "bundle": {
+    "discovery": {
+      "mint": "DemoMintSafe1111111111111111111111111111111",
+      "symbol": "AETH",
+      "detectedAt": "2026-09-05T11:47:00.000Z",
+      "observedAt": "2026-09-05T12:00:52.000Z"
+    },
+    "chain": {
+      "mint": "DemoMintSafe1111111111111111111111111111111",
+      "observedAt": "2026-09-05T12:00:54.000Z",
+      "holderConcentrationPct": 21,
+      "mintAuthorityRevoked": true,
+      "freezeAuthorityRevoked": true,
+      "deployerRugCount": 0,
+      "deployerSuccessfulLaunches": 2
+    },
+    "market": {
+      "mint": "DemoMintSafe1111111111111111111111111111111",
+      "observedAt": "2026-09-05T12:00:55.000Z",
+      "priceUsd": 0.00421,
+      "liquidityUsd": 48000,
+      "marketCapUsd": 310000,
+      "curveProgressPct": 43,
+      "buySellRatio": 1.8
+    },
+    "social": {
+      "mint": "DemoMintSafe1111111111111111111111111111111",
+      "observedAt": "2026-09-05T12:00:53.000Z",
+      "socialMentions24h": 240
+    }
+  }
+}

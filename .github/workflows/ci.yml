@@ -19,6 +19,8 @@ jobs:
           runtime: node@24
           cache: true
       - run: pnpm run validate
+      - run: pnpm run readiness
+      - run: pnpm run shadow
       - run: pnpm run backtest
       - name: Upload deterministic backtest report
         uses: actions/upload-artifact@v7

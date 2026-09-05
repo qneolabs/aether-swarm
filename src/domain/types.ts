@@ -4,6 +4,7 @@ export interface TokenCandidate {
   mint: string;
   symbol: string;
   detectedAt: string;
+  observedAt: string;
   ageMinutes: number;
   priceUsd: number;
   liquidityUsd: number;
