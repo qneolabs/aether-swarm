@@ -1,0 +1,30 @@
+import { randomUUID } from "node:crypto";
+import type { PaperFill, TokenCandidate } from "../domain/types.js";
+
+export class PaperBroker {
+  constructor(
+    private readonly slippageBps = 80,
+    private readonly feeBps = 35
+  ) {}
+
+  buy(candidate: TokenCandidate, notionalUsd: number, now = new Date()): PaperFill {
+    if (notionalUsd <= 0) throw new Error("paper order notional must be positive");
+    const fillPriceUsd = candidate.priceUsd * (1 + this.slippageBps / 10_000);
+    const feeUsd = notionalUsd * this.feeBps / 10_000;
+    const quantity = (notionalUsd - feeUsd) / fillPriceUsd;
+    return {
+      id: randomUUID(),
+      mint: candidate.mint,
+      symbol: candidate.symbol,
+      side: "buy",
+      quantity,
+      requestedPriceUsd: candidate.priceUsd,
+      fillPriceUsd,
+      notionalUsd,
+      feeUsd,
+      slippageBps: this.slippageBps,
+      filledAt: now.toISOString(),
+      mode: "paper"
+    };
+  }
+}
