@@ -11,12 +11,47 @@ import type { PipelineResult, PortfolioState, TokenCandidate } from "../domain/t
 import { PaperBroker } from "./paper-broker.js";
 
 export class SwarmPipeline {
+  private readonly seenMints = new Set<string>();
+
   constructor(
     private readonly broker = new PaperBroker(),
-    private readonly limits: RiskLimits = DEFAULT_RISK_LIMITS
+    private readonly limits: RiskLimits = DEFAULT_RISK_LIMITS,
+    private readonly now: () => Date = () => new Date()
   ) {}
 
   evaluate(candidate: TokenCandidate, portfolio: PortfolioState): PipelineResult {
+    const preflightReasons: string[] = [];
+    const numericValues = [
+      candidate.ageMinutes,
+      candidate.priceUsd,
+      candidate.liquidityUsd,
+      candidate.marketCapUsd,
+      candidate.holderConcentrationPct,
+      candidate.curveProgressPct,
+      candidate.buySellRatio,
+      candidate.socialMentions24h
+    ];
+    if (numericValues.some((value) => !Number.isFinite(value) || value < 0)) {
+      preflightReasons.push("candidate contains invalid numeric market data");
+    }
+    if (candidate.holderConcentrationPct > 100 || candidate.curveProgressPct > 100) {
+      preflightReasons.push("candidate percentage fields exceed 100%");
+    }
+    if (candidate.priceUsd === 0 || candidate.marketCapUsd === 0) preflightReasons.push("candidate price and market cap must be positive");
+    if (!candidate.mint.trim() || !candidate.symbol.trim()) preflightReasons.push("candidate identity is incomplete");
+    if (candidate.ageMinutes > this.limits.maxCandidateAgeMinutes) preflightReasons.push("candidate exceeds the maximum launch age");
+    const detectedAtMs = Date.parse(candidate.detectedAt);
+    const stalenessMs = this.now().getTime() - detectedAtMs;
+    if (!Number.isFinite(detectedAtMs)) preflightReasons.push("detectedAt is not a valid timestamp");
+    else if (stalenessMs < -60_000) preflightReasons.push("detectedAt is unexpectedly in the future");
+    else if (stalenessMs > this.limits.maxDataStalenessMinutes * 60_000) preflightReasons.push("candidate data is stale");
+    if (this.seenMints.has(candidate.mint)) preflightReasons.push("candidate mint has already been evaluated");
+    const preflight = {
+      passed: preflightReasons.length === 0,
+      reasons: preflightReasons.length ? preflightReasons : ["candidate data is fresh, valid, and not duplicated"]
+    };
+    if (preflight.passed) this.seenMints.add(candidate.mint);
+
     const findings = [
       runRadar(candidate),
       runShield(candidate),
@@ -24,10 +59,16 @@ export class SwarmPipeline {
       runCurve(candidate),
       runSignal(candidate)
     ];
-    const idea = runCortex(candidate, findings, this.limits.minConfidence);
+    const cortexIdea = runCortex(candidate, findings, this.limits.minConfidence);
+    const idea = preflight.passed ? cortexIdea : {
+      ...cortexIdea,
+      decision: "rejected" as const,
+      reasons: [...preflight.reasons, ...cortexIdea.reasons]
+    };
     const risk = runRiskManager(idea, portfolio, this.limits);
     const fill = risk.approved ? this.broker.buy(candidate, risk.positionSizeUsd) : undefined;
     return {
+      preflight,
       idea,
       risk,
       ...(fill ? { fill } : {}),

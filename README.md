@@ -15,7 +15,9 @@ Version `0.1.0` is deliberately **paper trading only**. It cannot submit blockch
 - `RISK` enforces position, exposure, daily-loss, and kill-switch limits.
 - `PaperBroker` simulates fees and slippage.
 - `LADDER` defines staged exits.
-- Every evaluation is written to a JSONL audit journal.
+- Preflight rejects stale, invalid, future-dated, and duplicate data.
+- A deterministic OHLC backtester models stop-first ordering, fees, and slippage.
+- Every evaluation is written to a verifiable hash-chained JSONL audit journal.
 
 ## Quick start
 
@@ -23,9 +25,10 @@ Version `0.1.0` is deliberately **paper trading only**. It cannot submit blockch
 npm install
 npm test
 npm run paper
+npm run backtest
 ```
 
-The simulation writes `runtime/paper-trades.jsonl`.
+The simulation writes `runtime/paper-trades-v2.jsonl`; the backtest writes `runtime/backtest-report.json`. This repository uses pnpm in CI, so `pnpm install` is preferred when available.
 
 ## Architecture
 
@@ -62,7 +65,18 @@ RADAR --> SHIELD --> TRACER --> CURVE --> SIGNAL
 - Default maximum position is 2% of equity.
 - Default portfolio exposure is 10% of equity.
 - Default daily-loss stop is 5% of starting balance.
+- Default maximum open positions is five.
+- Stale or duplicate market observations are rejected before scoring.
 - The repository makes no profitability claim.
+
+## Verification
+
+```bash
+pnpm run validate
+pnpm run backtest
+```
+
+GitHub Actions runs the same validation and retains the deterministic backtest report as a short-lived artifact. See [architecture](docs/architecture.md), [source review](docs/source-review.md), and [security policy](SECURITY.md).
 
 ## Roadmap
 

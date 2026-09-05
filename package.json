@@ -4,11 +4,14 @@
   "private": true,
   "description": "Safety-first multi-agent Solana trading research system with paper execution only.",
   "type": "module",
+  "packageManager": "pnpm@11.19.0",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test tests/**/*.test.ts",
-    "paper": "tsx src/cli/paper-trade.ts"
+    "paper": "tsx src/cli/paper-trade.ts",
+    "backtest": "tsx src/cli/backtest.ts",
+    "validate": "pnpm run check && pnpm test && pnpm run build"
   },
   "engines": {
     "node": ">=20"

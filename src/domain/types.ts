@@ -38,7 +38,13 @@ export interface PortfolioState {
   equityUsd: number;
   dailyPnlUsd: number;
   openExposureUsd: number;
+  openPositionCount: number;
   killSwitch: boolean;
+}
+
+export interface PreflightCheck {
+  passed: boolean;
+  reasons: string[];
 }
 
 export interface RiskApproval {
@@ -69,8 +75,54 @@ export interface ExitLevel {
 }
 
 export interface PipelineResult {
+  preflight: PreflightCheck;
   idea: TradeIdea;
   risk: RiskApproval;
   fill?: PaperFill;
   exits: ExitLevel[];
+}
+
+export interface MarketBar {
+  timestamp: string;
+  openUsd: number;
+  highUsd: number;
+  lowUsd: number;
+  closeUsd: number;
+}
+
+export interface BacktestScenario {
+  name: string;
+  candidate: TokenCandidate;
+  bars: MarketBar[];
+}
+
+export type BacktestExitReason = "agent_rejection" | "risk_rejection" | "stop_loss" | "exit_ladder" | "end_of_data";
+
+export interface BacktestTrade {
+  scenario: string;
+  symbol: string;
+  entered: boolean;
+  exitReason: BacktestExitReason;
+  entryNotionalUsd: number;
+  grossProceedsUsd: number;
+  totalFeesUsd: number;
+  netPnlUsd: number;
+  returnPct: number;
+}
+
+export interface BacktestSummary {
+  scenarioCount: number;
+  enteredCount: number;
+  rejectedCount: number;
+  winCount: number;
+  lossCount: number;
+  winRate: number;
+  totalPnlUsd: number;
+  maxDrawdownUsd: number;
+}
+
+export interface BacktestReport {
+  generatedAt: string;
+  trades: BacktestTrade[];
+  summary: BacktestSummary;
 }

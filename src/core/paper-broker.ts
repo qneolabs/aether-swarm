@@ -27,4 +27,12 @@ export class PaperBroker {
       mode: "paper"
     };
   }
+
+  sellProceeds(quantity: number, marketPriceUsd: number): { grossUsd: number; feeUsd: number; netUsd: number } {
+    if (quantity < 0 || marketPriceUsd <= 0) throw new Error("paper sell inputs must be positive");
+    const fillPriceUsd = marketPriceUsd * (1 - this.slippageBps / 10_000);
+    const grossUsd = quantity * fillPriceUsd;
+    const feeUsd = grossUsd * this.feeBps / 10_000;
+    return { grossUsd, feeUsd, netUsd: grossUsd - feeUsd };
+  }
 }
