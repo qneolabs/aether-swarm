@@ -21,7 +21,7 @@ jobs:
       - run: pnpm run validate
       - run: pnpm run backtest
       - name: Upload deterministic backtest report
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: backtest-report
           path: runtime/backtest-report.json
