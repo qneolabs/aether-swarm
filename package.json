@@ -1,8 +1,8 @@
 {
   "name": "aether-swarm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Safety-first multi-agent Solana trading research system with paper execution only.",
+  "description": "Safety-first multi-agent Solana trading research system with paper and shadow execution.",
   "type": "module",
   "packageManager": "pnpm@11.19.0",
   "scripts": {
@@ -11,6 +11,7 @@
     "test": "node --import tsx --test tests/**/*.test.ts",
     "paper": "tsx src/cli/paper-trade.ts",
     "backtest": "tsx src/cli/backtest.ts",
+    "readiness": "tsx src/cli/readiness.ts",
     "validate": "pnpm run check && pnpm test && pnpm run build"
   },
   "engines": {

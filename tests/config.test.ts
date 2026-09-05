@@ -7,6 +7,7 @@ test("configuration uses conservative defaults", () => {
   assert.equal(config.risk.maxPositionPct, 0.02);
   assert.equal(config.risk.maxOpenPositions, 5);
   assert.equal(config.paperSlippageBps, 80);
+  assert.equal(config.liveTradingEnabled, false);
 });
 
 test("configuration rejects unsafe or malformed values", () => {
@@ -14,4 +15,5 @@ test("configuration rejects unsafe or malformed values", () => {
   assert.throws(() => loadConfig({ MIN_CONFIDENCE: "not-a-number" }), /MIN_CONFIDENCE/);
   assert.throws(() => loadConfig({ MAX_OPEN_POSITIONS: "2.5" }), /integer/);
   assert.throws(() => loadConfig({ MAX_POSITION_PCT: "0.08", MAX_PORTFOLIO_EXPOSURE_PCT: "0.05" }), /cannot exceed/);
+  assert.throws(() => loadConfig({ LIVE_TRADING_ENABLED: "true" }), /cannot be enabled/);
 });

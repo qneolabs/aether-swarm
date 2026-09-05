@@ -47,3 +47,39 @@ Sample fixtures prove mechanics, not an edge. Historical provider data, survivor
 Each JSONL journal entry contains its sequence number, the previous record hash, payload, timestamp, and its own SHA-256 hash. The writer refuses to append to a journal whose existing chain is invalid.
 
 This detects later editing; it is not equivalent to an externally anchored or cryptographically signed audit trail.
+
+## Execution-readiness boundary
+
+Version 0.2 adds a separate execution lane. The supported runtime stops at shadow simulation; `src/live.ts` still throws and the shipped approval, signer, and broadcaster adapters cannot authorize a transaction.
+
+```text
+fresh provider observations
+       |
+       v
+candidate assembler -- reject mismatched / stale / skewed data
+       |
+       v
+swarm decision + RISK-approved amount
+       |
+       v
+short-lived execution intent
+       |
+       v
+transaction simulator
+       |
+       +-- reject failed / stale / excessive impact, fee, or compute
+       |
+       v
+external approval verifier -- bind intent + tx digest + policy + quorum
+       |
+       v
+one-time replay claim --> detached signer --> restricted broadcaster
+```
+
+The execution interfaces exchange a public key and transaction envelopes, never seed phrases or raw private keys. Audit events record decisions, hashes, and public transaction signatures, but deliberately omit serialized transaction payloads and credentials.
+
+The policy fingerprint includes the live-enabled state and every execution limit. Changing a cap or arming state invalidates an existing approval.
+
+The in-memory replay guard is adequate only for deterministic tests and one-process shadow runs. A future distributed deployment must replace it with an atomic durable claim store.
+
+If a broadcaster times out or returns an invalid receipt after accepting a signed transaction, the outcome is `unknown`, the replay claim remains consumed, and reconciliation is mandatory. The system must never classify an ambiguous submission as safely blocked and retry it blindly.

@@ -4,6 +4,7 @@ export interface AppConfig {
   risk: RiskLimits;
   paperSlippageBps: number;
   paperFeeBps: number;
+  liveTradingEnabled: false;
 }
 
 function numberFromEnv(env: NodeJS.ProcessEnv, key: string, fallback: number, minimum: number, maximum: number): number {
@@ -23,6 +24,10 @@ function integerFromEnv(env: NodeJS.ProcessEnv, key: string, fallback: number, m
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
+  const requestedLiveMode = env.LIVE_TRADING_ENABLED?.trim().toLowerCase();
+  if (requestedLiveMode && requestedLiveMode !== "false" && requestedLiveMode !== "0") {
+    throw new Error("LIVE_TRADING_ENABLED cannot be enabled in the supported v0.2 runtime");
+  }
   const config: AppConfig = {
     risk: {
       maxDailyLossPct: numberFromEnv(env, "MAX_DAILY_LOSS_PCT", DEFAULT_RISK_LIMITS.maxDailyLossPct, 0.001, 0.25),
@@ -36,7 +41,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       maxDataStalenessMinutes: numberFromEnv(env, "MAX_DATA_STALENESS_MINUTES", DEFAULT_RISK_LIMITS.maxDataStalenessMinutes, 1, 120)
     },
     paperSlippageBps: numberFromEnv(env, "PAPER_SLIPPAGE_BPS", 80, 0, 5_000),
-    paperFeeBps: numberFromEnv(env, "PAPER_FEE_BPS", 35, 0, 1_000)
+    paperFeeBps: numberFromEnv(env, "PAPER_FEE_BPS", 35, 0, 1_000),
+    liveTradingEnabled: false
   };
   if (config.risk.maxPositionPct > config.risk.maxPortfolioExposurePct) {
     throw new Error("MAX_POSITION_PCT cannot exceed MAX_PORTFOLIO_EXPOSURE_PCT");

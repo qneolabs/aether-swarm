@@ -22,7 +22,7 @@ const pipeline = new SwarmPipeline(broker, config.risk, () => referenceTime);
 const journalPath = resolve("runtime", "paper-trades-v2.jsonl");
 const journal = await HashChainedJournal.open(journalPath);
 
-console.log("Aether Swarm v0.1 — PAPER MODE ONLY\n");
+console.log("Aether Swarm v0.2 — PAPER MODE ONLY\n");
 for (const candidate of SAMPLE_CANDIDATES) {
   const result = pipeline.evaluate(candidate, portfolio);
   await journal.write({ candidate: candidate.symbol, result });
