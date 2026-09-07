@@ -1,6 +1,10 @@
+import { DEFAULT_AGENT_THRESHOLDS, type AgentThresholds } from "../config/agent-thresholds.js";
 import type { AgentFinding, TokenCandidate } from "../domain/types.js";
 
-export function runShield(candidate: TokenCandidate): AgentFinding {
+export function runShield(
+  candidate: TokenCandidate,
+  thresholds: AgentThresholds["shield"] = DEFAULT_AGENT_THRESHOLDS.shield
+): AgentFinding {
   const reasons: string[] = [];
   let score = 1;
   if (!candidate.mintAuthorityRevoked) {
@@ -11,15 +15,18 @@ export function runShield(candidate: TokenCandidate): AgentFinding {
     score -= 0.35;
     reasons.push("freeze authority remains active");
   }
-  if (candidate.holderConcentrationPct > 35) {
+  if (candidate.holderConcentrationPct > thresholds.maxHolderConcentrationPct) {
     score -= 0.45;
-    reasons.push("top-holder concentration exceeds 35%");
+    reasons.push(`top-holder concentration exceeds ${thresholds.maxHolderConcentrationPct}%`);
   }
-  if (candidate.liquidityUsd / Math.max(candidate.marketCapUsd, 1) < 0.08) {
+  const liqRatio = candidate.liquidityUsd / Math.max(candidate.marketCapUsd, 1);
+  if (liqRatio < thresholds.minLiquidityToMcap) {
     score -= 0.3;
-    reasons.push("liquidity-to-market-cap ratio is below 8%");
+    reasons.push(
+      `liquidity-to-market-cap ratio is below ${(thresholds.minLiquidityToMcap * 100).toFixed(0)}%`
+    );
   }
   if (reasons.length === 0) reasons.push("basic authority, concentration, and liquidity checks passed");
   score = Math.max(0, score);
-  return { agent: "SHIELD", passed: score >= 0.75, score, reasons };
+  return { agent: "SHIELD", passed: score >= thresholds.passScore, score, reasons };
 }
