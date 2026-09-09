@@ -124,7 +124,7 @@ export class JupiterTokenClient {
       holderConcentrationPct: requiredNumber(token.audit.topHoldersPercentage, "top-holder concentration"),
       mintAuthorityRevoked: requiredBoolean(token.audit.mintAuthorityDisabled, "mint-authority audit"),
       freezeAuthorityRevoked: requiredBoolean(token.audit.freezeAuthorityDisabled, "freeze-authority audit"),
-      suspicious: token.audit.isSus === true,
+      suspicious: requiredBoolean(token.audit.isSus, "audit.isSus"),
       buySellRatio: buyVolume / sellVolume,
       organicScore: requiredNumber(token.organicScore, "organic score"),
       organicScoreLabel: label,

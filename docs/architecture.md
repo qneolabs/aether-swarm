@@ -92,4 +92,12 @@ Helius and Jupiter snapshots are compared before use. Authority disagreement, ex
 
 Provider contract fixtures are sanitized and deterministic. Live responses must be recorded separately with collection timestamps and reviewed for schema changes before being promoted into replay datasets.
 
+Safety fields must be explicit: Helius mint/freeze authority fields accept only
+null (revoked) or a nonempty string (active). Missing or malformed values reject
+the snapshot; this checks field shape, not address validity. Jupiter `audit.isSus`
+must be a boolean: false permits further checks, while true is rejected by
+provider consensus. Missing or malformed flags never imply safety.
+The synthetic safe-token fixture explicitly sets `audit.isSus` to false; this is
+test data, not a claim about any live provider response.
+
 Shadow mode uses the normal decision and risk pipeline with recorded provider observations, creates paper fills only, appends to a hash-chained journal, and atomically claims each mint/observation tuple on disk. A second process using the same claim directory cannot process the same observation again, while a genuinely newer observation remains eligible.

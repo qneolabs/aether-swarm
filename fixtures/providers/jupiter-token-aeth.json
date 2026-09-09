@@ -13,6 +13,7 @@
     "organicScoreLabel": "high",
     "isVerified": true,
     "audit": {
+      "isSus": false,
       "mintAuthorityDisabled": true,
       "freezeAuthorityDisabled": true,
       "topHoldersPercentage": 21

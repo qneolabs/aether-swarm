@@ -41,6 +41,12 @@ function integerString(value: unknown, field: string): string {
   return value;
 }
 
+function authorityRevoked(value: unknown, field: string): boolean {
+  if (value === null) return true;
+  if (typeof value === "string" && value.trim()) return false;
+  throw new Error(`Helius response has invalid ${field}`);
+}
+
 export function createHeliusRpcClient(
   apiKey: string,
   cluster: SolanaCluster = "mainnet-beta",
@@ -92,8 +98,8 @@ export class HeliusAssetClient {
       supplyRaw,
       decimals,
       holderConcentrationPct,
-      mintAuthorityRevoked: asset.token_info.mint_authority == null,
-      freezeAuthorityRevoked: asset.token_info.freeze_authority == null
+      mintAuthorityRevoked: authorityRevoked(asset.token_info.mint_authority, "mint_authority"),
+      freezeAuthorityRevoked: authorityRevoked(asset.token_info.freeze_authority, "freeze_authority")
     };
   }
 }
