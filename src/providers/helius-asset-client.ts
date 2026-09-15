@@ -51,6 +51,10 @@ function authorityRevoked(value: unknown, field: string): boolean {
   throw new Error(`Helius response has invalid ${field}`);
 }
 
+function isUnavailableLargestAccountsError(error: unknown): boolean {
+  return error instanceof Error && error.message === "Solana RPC returned error code -32600";
+}
+
 export function createHeliusRpcClient(
   apiKey: string,
   cluster: SolanaCluster = "mainnet-beta",
@@ -72,9 +76,15 @@ export class HeliusAssetClient {
 
   async getChainSnapshot(mint: string): Promise<HeliusChainSnapshot> {
     if (!mint.trim()) throw new Error("Helius token mint is required");
+    const largestAccountsPromise = this.rpc
+      .call<TokenAccountsPayload>("getTokenLargestAccounts", [mint, { commitment: "finalized" }])
+      .catch((error: unknown): TokenAccountsPayload | null => {
+        if (isUnavailableLargestAccountsError(error)) return null;
+        throw error;
+      });
     const [asset, largestAccounts, tokenSupply, slot] = await Promise.all([
-      this.rpc.call<HeliusAssetPayload>("getAsset", { id: mint }),
-      this.rpc.call<TokenAccountsPayload>("getTokenLargestAccounts", [mint, { commitment: "finalized" }]),
+      this.rpc.call<HeliusAssetPayload>("getAsset", { id: mint, displayOptions: { showFungible: true } }),
+      largestAccountsPromise,
       this.rpc.call<TokenSupplyPayload>("getTokenSupply", [mint, { commitment: "finalized" }]),
       this.rpc.call<number>("getSlot")
     ]);
@@ -82,7 +92,7 @@ export class HeliusAssetClient {
     const supplyRaw = integerString(tokenSupply.value?.amount, "token supply");
     const supply = BigInt(supplyRaw);
     if (supply <= 0n) throw new Error("Helius token supply must be positive");
-    if (!Array.isArray(largestAccounts.value) || largestAccounts.value.length === 0) {
+    if (largestAccounts && (!Array.isArray(largestAccounts.value) || largestAccounts.value.length === 0)) {
       throw new Error("Helius response is missing largest token accounts");
     }
     const observedAt = this.now().toISOString();
@@ -90,18 +100,26 @@ export class HeliusAssetClient {
       schemaVersion: 1, metric: ACCOUNT_METRIC, topN: 10, denominatorSemantics: "total-mint-supply/v1",
       exclusions: "none/v1", cluster: this.cluster, mint, tokenProgram: null, source: "helius",
       method: "getTokenLargestAccounts/getTokenSupply", collectedAt: observedAt,
-      observedAt: null, slot: largestAccounts.context?.slot ?? null, commitment: "finalized",
-      evidenceRef: `helius:${mint}:${observedAt}`,
-      coverage: { status: "largest-accounts", paginationExhausted: false, evidenceRef: "solana-rpc:getTokenLargestAccounts" }
+      observedAt: null, slot: largestAccounts?.context?.slot ?? null, commitment: largestAccounts ? "finalized" : null,
+      evidenceRef: `helius:${mint}:${observedAt}:getTokenLargestAccounts`,
+      coverage: largestAccounts
+        ? { status: "largest-accounts", paginationExhausted: false, evidenceRef: "solana-rpc:getTokenLargestAccounts" }
+        : { status: "unknown", paginationExhausted: false, evidenceRef: null }
     };
-    const accountConcentration = calculateConcentration({
-      context,
-      supply: { amountRaw: supplyRaw, mint, slot: tokenSupply.context?.slot ?? null, commitment: "finalized" },
-      accounts: largestAccounts.value.map(row => ({
-        address: row.address ?? "", amountRaw: row.amount as string, mint, tokenProgram: null,
-        slot: largestAccounts.context?.slot ?? null, commitment: "finalized" as const
-      }))
-    });
+    const accountConcentration: ConcentrationEvidence = largestAccounts
+      ? calculateConcentration({
+          context,
+          supply: { amountRaw: supplyRaw, mint, slot: tokenSupply.context?.slot ?? null, commitment: "finalized" },
+          accounts: largestAccounts.value!.map(row => ({
+            address: row.address ?? "", amountRaw: row.amount as string, mint, tokenProgram: null,
+            slot: largestAccounts.context?.slot ?? null, commitment: "finalized" as const
+          }))
+        })
+      : {
+          status: "unknown",
+          context,
+          reason: "getTokenLargestAccounts is unavailable from the configured Helius endpoint"
+        };
     const decimals = asset.token_info.decimals;
     if (typeof decimals !== "number" || !Number.isInteger(decimals) || decimals < 0 || decimals > 18) {
       throw new Error("Helius response has invalid token decimals");
@@ -116,7 +134,9 @@ export class HeliusAssetClient {
       ownerConcentration: {
         status: accountConcentration.status === "invalid" ? "invalid" : "unknown",
         context: { ...context, metric: OWNER_METRIC, coverage: { status: "partial", paginationExhausted: false, evidenceRef: null } },
-        reason: "largest token accounts cannot establish complete coherent owner coverage"
+        reason: accountConcentration.status === "known"
+          ? "largest token accounts cannot establish complete coherent owner coverage"
+          : "owner concentration cannot be certified because account concentration evidence is unavailable or invalid"
       },
       mintAuthorityRevoked: authorityRevoked(asset.token_info.mint_authority, "mint_authority"),
       freezeAuthorityRevoked: authorityRevoked(asset.token_info.freeze_authority, "freeze_authority")
