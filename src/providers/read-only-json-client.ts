@@ -1,5 +1,7 @@
 export type HttpFetchLike = (input: string, init: RequestInit) => Promise<Response>;
 
+class ProviderResponseError extends Error {}
+
 export class ReadOnlyJsonClient {
   private readonly baseUrl: URL;
 
@@ -27,23 +29,23 @@ export class ReadOnlyJsonClient {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
-      const response = await this.fetcher(url.toString(), { method: "GET", headers, signal: controller.signal });
+      const response = await this.fetcher(url.toString(), { method: "GET", headers, redirect: "error", signal: controller.signal });
       const declaredLength = Number(response.headers.get("content-length") ?? 0);
-      if (declaredLength > this.maxResponseBytes) throw new Error("provider response exceeded the configured size limit");
+      if (declaredLength > this.maxResponseBytes) throw new ProviderResponseError("provider response exceeded the configured size limit");
       const text = await response.text();
-      if (Buffer.byteLength(text, "utf8") > this.maxResponseBytes) throw new Error("provider response exceeded the configured size limit");
+      if (Buffer.byteLength(text, "utf8") > this.maxResponseBytes) throw new ProviderResponseError("provider response exceeded the configured size limit");
       if (!response.ok) {
-        if (response.status === 401 || response.status === 403) throw new Error("provider authentication or permission check failed");
-        if (response.status === 429) throw new Error("provider rate limit was exceeded");
-        throw new Error(`provider request failed with HTTP ${response.status}`);
+        if (response.status === 401 || response.status === 403) throw new ProviderResponseError("provider authentication or permission check failed");
+        if (response.status === 429) throw new ProviderResponseError("provider rate limit was exceeded");
+        throw new ProviderResponseError(`provider request failed with HTTP ${response.status}`);
       }
       try {
         return JSON.parse(text) as unknown;
       } catch {
-        throw new Error("provider returned invalid JSON");
+        throw new ProviderResponseError("provider returned invalid JSON");
       }
     } catch (error) {
-      if (error instanceof Error && error.message.startsWith("provider ")) throw error;
+      if (error instanceof ProviderResponseError) throw error;
       if (error instanceof DOMException && error.name === "AbortError") throw new Error("provider request timed out");
       throw new Error("provider network request failed");
     } finally {

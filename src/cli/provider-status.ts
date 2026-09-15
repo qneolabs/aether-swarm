@@ -5,9 +5,7 @@ const status = providerAuthStatus(loadProviderAuth(await loadLocalEnvironment())
 console.log(JSON.stringify({
   ...status,
   walletAuthorityConfigured: false,
-  message: status.liveReadOnlyDataReady
-    ? status.jupiterConfigured
-      ? "read-only provider authentication is configured"
-      : "Helius is configured; Jupiter will use its low-rate keyless mode"
-    : "add HELIUS_API_KEY to an untracked .env before live read-only checks"
+  message: status.credentialsConfigured
+    ? "provider keys are configured; authentication and representative live data remain unverified"
+    : "configure both HELIUS_API_KEY and JUPITER_API_KEY in an untracked .env; this command makes no provider requests"
 }, null, 2));

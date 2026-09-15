@@ -17,15 +17,64 @@ async function fixture(name: string): Promise<unknown> {
   return JSON.parse(await readFile(resolve("fixtures", "providers", name), "utf8")) as unknown;
 }
 
-test("provider auth reports readiness without exposing secret values", () => {
+test("provider auth reports configuration without claiming authentication or data readiness", () => {
   const auth = loadProviderAuth({ HELIUS_API_KEY: "helius-test-key", JUPITER_API_KEY: "jup_test_key" });
   assert.deepEqual(providerAuthStatus(auth), {
     heliusConfigured: true,
     jupiterConfigured: true,
-    liveReadOnlyDataReady: true
+    credentialsConfigured: true,
+    authenticationVerified: false,
+    liveReadOnlyDataReady: false
   });
   assert.throws(() => loadProviderAuth({ HELIUS_API_KEY: "bad\nkey" }), /malformed/i);
-  assert.equal(providerAuthStatus(loadProviderAuth({ HELIUS_API_KEY: "helius-test-key" })).liveReadOnlyDataReady, true);
+  for (const env of [{}, { HELIUS_API_KEY: "helius-test-key" }, { JUPITER_API_KEY: "jup_test_key" }]) {
+    const status = providerAuthStatus(loadProviderAuth(env));
+    assert.equal(status.credentialsConfigured, false);
+    assert.equal(status.authenticationVerified, false);
+    assert.equal(status.liveReadOnlyDataReady, false);
+  }
+  assert.throws(() => providerAuthStatus({ jupiterApiKey: "bad\nkey" }), /malformed/);
+  assert.doesNotMatch(JSON.stringify(providerAuthStatus(auth)), /helius-test-key|jup_test_key/);
+});
+
+test("Jupiter requires a valid configured key before any request", () => {
+  let calls = 0;
+  for (const key of [undefined, "", "  ", "short", "secret\nkey", "secret\0key"]) {
+    assert.throws(() => new JupiterTokenClient(key, async () => { calls++; return new Response("{}"); }), /JUPITER_API_KEY/);
+  }
+  assert.equal(calls, 0);
+});
+
+test("Jupiter authenticates both read endpoints without exposing the key in URLs", async () => {
+  const tokens = await fixture("jupiter-token-aeth.json");
+  const prices = await fixture("jupiter-price-aeth.json");
+  const paths: string[] = [];
+  const client = new JupiterTokenClient("  mock-key  ", async (url, init) => {
+    assert.equal(init.method, "GET");
+    assert.equal(init.redirect, "error");
+    assert.equal((init.headers as Record<string, string>)["x-api-key"], "mock-key");
+    assert.doesNotMatch(url, /mock-key/);
+    paths.push(new URL(url).pathname);
+    return new Response(JSON.stringify(url.includes("/price/v3") ? prices : tokens));
+  });
+  await client.getResearchSnapshot(mint);
+  assert.deepEqual(paths.sort(), ["/price/v3", "/tokens/v2/search"]);
+});
+
+test("Jupiter rejects authentication failures without response bodies or key leakage", async () => {
+  for (const status of [401, 403]) {
+    const client = new JupiterTokenClient("mock-key", async () => new Response("mock-key sensitive-body", { status }));
+    await assert.rejects(() => client.getResearchSnapshot(mint), (error: Error) => {
+      assert.match(error.message, /authentication or permission/);
+      assert.doesNotMatch(error.message, /mock-key|sensitive-body/);
+      return true;
+    });
+  }
+});
+
+test("transport errors cannot impersonate trusted provider errors to leak credentials", async () => {
+  const client = new JupiterTokenClient("mock-key", async () => { throw new Error("provider mock-key sensitive-body"); });
+  await assert.rejects(() => client.getResearchSnapshot(mint), { message: "provider network request failed" });
 });
 
 test("read-only JSON client uses header auth and redacts authentication failures", async () => {
@@ -110,7 +159,7 @@ test("Helius endpoint remains read-only and requires an API key", async () => {
 test("provider consensus fails closed on safety disagreement", async () => {
   const tokenFixture = await fixture("jupiter-token-aeth.json");
   const priceFixture = await fixture("jupiter-price-aeth.json");
-  const rawJupiter = await new JupiterTokenClient(undefined, async (url) => {
+  const rawJupiter = await new JupiterTokenClient("mock-key", async (url) => {
     return new Response(JSON.stringify(url.includes("/price/v3") ? priceFixture : tokenFixture));
   }).getResearchSnapshot(mint);
   const now = new Date("2026-09-05T12:01:00.000Z");
