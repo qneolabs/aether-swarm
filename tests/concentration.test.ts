@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import {
   ACCOUNT_METRIC, OWNER_METRIC, calculateConcentration, concentrationExceeds,
-  requireKnownConcentration, requireOwnerAgreement, type ConcentrationInput, type OwnerConcentrationAgreement
+  requireKnownConcentration, requireOwnerAgreement, type ConcentrationInput, type OwnerConcentrationAgreement, type ConcentrationFreshnessPolicy
 } from "../src/domain/concentration.js";
 import { syntheticAddress, syntheticConcentrationInput, syntheticOwnerAgreement, SYNTHETIC_MINT } from "../src/data/synthetic-concentration.js";
 import { SAMPLE_CANDIDATES } from "../src/data/sample-candidates.js";
@@ -159,6 +159,26 @@ test("source observation freshness is independent of fresh collection time", () 
   value.context.collectedAt = time;
   agreement.observations[1] = calculateConcentration(value);
   assert.throws(() => requireOwnerAgreement(agreement, SYNTHETIC_MINT, now), /time-aligned/);
+});
+
+test("incomplete freshness policies cannot disable source-age checks", () => {
+  for (const policy of [{}, { maxSkewSeconds: 10, maxFutureSeconds: 2 }, { maxAgeSeconds: 30, maxFutureSeconds: 2 }, { maxAgeSeconds: 30, maxSkewSeconds: 10 }]) {
+    assert.throws(() => requireOwnerAgreement(pair(), SYNTHETIC_MINT, now, 5,
+      policy as ConcentrationFreshnessPolicy), /freshness policy/);
+  }
+});
+
+test("future collection metadata cannot certify an otherwise fresh observation", () => {
+  const agreement = pair();
+  for (const evidence of agreement.observations) {
+    assert.equal(evidence.status, "known");
+    if (evidence.status !== "known") throw new Error("fixture");
+    evidence.context.collectedAt = "2026-09-05T12:10:00Z";
+  }
+  assert.throws(() => requireOwnerAgreement(agreement, SYNTHETIC_MINT, now), /collection.*future/);
+  const candidate = { ...SAMPLE_CANDIDATES[0]!, ownerConcentration: agreement };
+  assert.equal(new SwarmPipeline(undefined, undefined, () => now).evaluate(candidate, portfolio).fill, undefined);
+  assert.throws(() => new PaperBroker().buy(candidate, 200, now), /collection.*future/);
 });
 
 test("legacy, unknown and incompatible concentration create no paper fill", async () => {

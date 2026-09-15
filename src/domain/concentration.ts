@@ -199,11 +199,15 @@ export function requireOwnerAgreement(
       x.slot !== y.slot || x.commitment !== y.commitment || a.denominatorRaw !== b.denominatorRaw) {
     throw new Error("incompatible owner concentration evidence");
   }
-  if (Object.values(freshness).some(value => !Number.isFinite(value) || value < 0)) throw new Error("invalid concentration freshness policy");
+  const policyValues = [freshness?.maxAgeSeconds, freshness?.maxSkewSeconds, freshness?.maxFutureSeconds];
+  if (policyValues.some(value => !Number.isFinite(value) || value < 0)) throw new Error("invalid concentration freshness policy");
   const times = [Date.parse(x.observedAt!), Date.parse(y.observedAt!)];
   if (Math.abs(times[0]! - times[1]!) > freshness.maxSkewSeconds * 1000) throw new Error("concentration source observations are not time-aligned");
   if (now && (!Number.isFinite(now.getTime()) || times.some(time => now.getTime() - time > freshness.maxAgeSeconds * 1000 ||
       time - now.getTime() > freshness.maxFutureSeconds * 1000))) throw new Error("concentration source observations are stale or future-dated");
+  if (now && [x.collectedAt, y.collectedAt].some(time => Date.parse(time) - now.getTime() > freshness.maxFutureSeconds * 1000)) {
+    throw new Error("concentration collection time is future-dated");
+  }
   const left = amount(a.numeratorRaw) * amount(b.denominatorRaw);
   const right = amount(b.numeratorRaw) * amount(a.denominatorRaw);
   const [tolerance, scale] = percentage(maxDifferencePct);

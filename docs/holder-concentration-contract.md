@@ -101,9 +101,9 @@ and explicitly mark synthetic fixture semantics. Keep original evidence unchange
 Tests may construct comparable known observations to exercise success; real
 Jupiter data remains diagnostic until its contract is established.
 
-The current runtime does not enforce this document yet. Architecture prose
-describing top-ten holders and the old successful consensus fixture must be
-updated together with the enforcement patch.
+The follow-up runtime enforces this contract and migrates architecture prose and
+the successful synthetic replay. Source age, source skew and future-time policy
+limits must all be present; future collection metadata cannot certify evidence.
 
 ## Implementation acceptance criteria
 
