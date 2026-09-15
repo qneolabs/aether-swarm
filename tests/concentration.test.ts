@@ -206,11 +206,11 @@ test("actual mocked provider paths block owner consensus, including numerically 
   const h = await new HeliusAssetClient(rpc, () => now).getChainSnapshot(payload.asset.id);
   const tokens = JSON.parse(await readFile("fixtures/providers/jupiter-token-aeth.json", "utf8"));
   const prices = JSON.parse(await readFile("fixtures/providers/jupiter-price-aeth.json", "utf8"));
-  const j = await new JupiterTokenClient(undefined, async url => new Response(JSON.stringify(url.includes("price/v3") ? prices : tokens)), () => now).getResearchSnapshot(payload.asset.id);
+  const j = await new JupiterTokenClient("mock-key", async url => new Response(JSON.stringify(url.includes("price/v3") ? prices : tokens)), () => now).getResearchSnapshot(payload.asset.id);
   assert.throws(() => requireProviderConsensus(j, h, 5, now), /concentration/);
   assert.equal(j.ownerConcentration.context.observedAt, null);
   for (const pct of [-1, 101, NaN, Infinity]) {
     tokens[0].audit.topHoldersPercentage = pct;
-    await assert.rejects(() => new JupiterTokenClient(undefined, async url => new Response(JSON.stringify(url.includes("price/v3") ? prices : tokens))).getResearchSnapshot(payload.asset.id), /concentration/);
+    await assert.rejects(() => new JupiterTokenClient("mock-key", async url => new Response(JSON.stringify(url.includes("price/v3") ? prices : tokens))).getResearchSnapshot(payload.asset.id), /concentration/);
   }
 });

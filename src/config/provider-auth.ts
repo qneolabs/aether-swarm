@@ -22,9 +22,13 @@ export function loadProviderAuth(env: NodeJS.ProcessEnv = process.env): Provider
 export function providerAuthStatus(auth: ProviderAuth): {
   heliusConfigured: boolean;
   jupiterConfigured: boolean;
-  liveReadOnlyDataReady: boolean;
+  credentialsConfigured: boolean;
+  authenticationVerified: false;
+  liveReadOnlyDataReady: false;
 } {
-  const heliusConfigured = Boolean(auth.heliusApiKey);
-  const jupiterConfigured = Boolean(auth.jupiterApiKey);
-  return { heliusConfigured, jupiterConfigured, liveReadOnlyDataReady: heliusConfigured };
+  const validated = loadProviderAuth({ HELIUS_API_KEY: auth.heliusApiKey, JUPITER_API_KEY: auth.jupiterApiKey });
+  const heliusConfigured = Boolean(validated.heliusApiKey);
+  const jupiterConfigured = Boolean(validated.jupiterApiKey);
+  return { heliusConfigured, jupiterConfigured, credentialsConfigured: heliusConfigured && jupiterConfigured,
+    authenticationVerified: false, liveReadOnlyDataReady: false };
 }

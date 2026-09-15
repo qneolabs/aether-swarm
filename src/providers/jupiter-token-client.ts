@@ -1,6 +1,7 @@
 import type { HttpFetchLike } from "./read-only-json-client.js";
 import { ReadOnlyJsonClient } from "./read-only-json-client.js";
 import { JUPITER_METRIC, type ConcentrationEvidence } from "../domain/concentration.js";
+import { loadProviderAuth } from "../config/provider-auth.js";
 
 interface JupiterStats {
   buyVolume?: unknown;
@@ -84,7 +85,9 @@ export class JupiterTokenClient {
   private readonly http: ReadOnlyJsonClient;
 
   constructor(apiKey?: string, fetcher: HttpFetchLike = fetch, private readonly now: () => Date = () => new Date()) {
-    this.http = new ReadOnlyJsonClient("https://api.jup.ag", apiKey, fetcher);
+    const key = loadProviderAuth({ JUPITER_API_KEY: apiKey }).jupiterApiKey;
+    if (!key) throw new Error("JUPITER_API_KEY is required by AS-001 provider policy");
+    this.http = new ReadOnlyJsonClient("https://api.jup.ag", key, fetcher);
   }
 
   async getResearchSnapshot(mint: string): Promise<JupiterResearchSnapshot> {
@@ -138,6 +141,8 @@ export class JupiterTokenClient {
       },
       mintAuthorityRevoked: requiredBoolean(token.audit.mintAuthorityDisabled, "mint-authority audit"),
       freezeAuthorityRevoked: requiredBoolean(token.audit.freezeAuthorityDisabled, "freeze-authority audit"),
+      // Jupiter documents omission as not flagged, not an explicit safety attestation.
+      // AS-001 deliberately retains the merged explicit-boolean policy.
       suspicious: requiredBoolean(token.audit.isSus, "audit.isSus"),
       buySellRatio: buyVolume / sellVolume,
       organicScore: requiredNumber(token.organicScore, "organic score"),

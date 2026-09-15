@@ -50,7 +50,7 @@ HELIUS_API_KEY=your_helius_key
 JUPITER_API_KEY=your_jupiter_key
 ```
 
-Helius requires an API key. Jupiter supports low-rate keyless prototyping, but a separately scoped key is expected for production shadow collection. `pnpm run providers:status` reports only whether each key exists; it never prints their values.
+AS-001 requires both Helius and Jupiter API keys for configured provider access. Jupiter keys are sent only in the `x-api-key` header; redirects are rejected. `pnpm run providers:status` reports configuration only and never prints keys or contacts providers. Even with both keys configured, authentication and live-data readiness remain unverified. See [Jupiter schema and authentication policy](docs/jupiter-schema-auth.md).
 
 The checked-in files under `fixtures/providers/` are sanitized contract fixtures, not live market observations. They test the modeled contracts without network access or secrets; they cannot establish live schema compatibility. Jupiter documented schema and authentication reconciliation remains a separate prerequisite before representative live capture.
 
