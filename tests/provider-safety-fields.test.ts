@@ -26,11 +26,13 @@ async function heliusSnapshot(field: string, value: unknown) {
   return new HeliusAssetClient(rpc, () => new Date(observedAt)).getChainSnapshot(mint);
 }
 
-async function jupiterSnapshot(value: unknown) {
+type JupiterSafetyField = "isSus" | "mintAuthorityDisabled" | "freezeAuthorityDisabled";
+
+async function jupiterSnapshot(field: JupiterSafetyField, value: unknown) {
   const tokens = JSON.parse(await readFile("fixtures/providers/jupiter-token-aeth.json", "utf8"));
   const prices = JSON.parse(await readFile("fixtures/providers/jupiter-price-aeth.json", "utf8"));
-  if (value === omitted) delete tokens[0].audit.isSus;
-  else tokens[0].audit.isSus = value;
+  if (value === omitted) delete tokens[0].audit[field];
+  else tokens[0].audit[field] = value;
   return new JupiterTokenClient("mock-key", async (url) =>
     new Response(JSON.stringify(url.includes("/price/v3") ? prices : tokens))
   ).getResearchSnapshot(mint);
@@ -61,27 +63,47 @@ for (const [field, output] of [
   });
 }
 
-test("Jupiter requires an explicit suspicious flag and consensus rejects true", async () => {
+test("Jupiter preserves explicit suspicious flags and consensus rejects true", async () => {
   const helius = await heliusSnapshot("mint_authority", null);
-  const safe = await jupiterSnapshot(false);
+  const safe = await jupiterSnapshot("isSus", false);
   assert.equal(safe.suspicious, false);
   assert.throws(() => requireProviderConsensus(safe, helius), /concentration/);
-  const suspicious = await jupiterSnapshot(true);
+  const suspicious = await jupiterSnapshot("isSus", true);
   assert.equal(suspicious.suspicious, true);
   assert.throws(() => requireProviderConsensus(suspicious, helius), /marked the token as suspicious/);
 });
 
-test("Jupiter rejects missing and malformed suspicious flags without leaking payloads", async (t) => {
-  for (const [label, value] of [
-    ["omitted", omitted], ["undefined (omitted on the wire)", undefined],
-    ["null", null], ["string false", "false"], ["string true", "true"],
-    ["empty", ""], ["zero", 0], ["one", 1],
-    ["array", ["sensitive-marker"]], ["object", { secret: "sensitive-marker" }]
+test("Jupiter preserves omitted optional safety booleans as unknown and consensus fails closed", async (t) => {
+  const helius = await heliusSnapshot("mint_authority", null);
+  for (const [field, output] of [
+    ["isSus", "suspicious"],
+    ["mintAuthorityDisabled", "mintAuthorityRevoked"],
+    ["freezeAuthorityDisabled", "freezeAuthorityRevoked"]
   ] as const) {
-    await t.test(label, async () => {
-      await assert.rejects(() => jupiterSnapshot(value), {
-        message: "Jupiter response is missing audit.isSus"
-      });
+    await t.test(field, async () => {
+      for (const value of [omitted, undefined, null]) {
+        const snapshot = await jupiterSnapshot(field, value);
+        assert.equal(snapshot[output], null);
+        assert.throws(() => requireProviderConsensus(snapshot, helius), /safety attestations are incomplete/);
+      }
+    });
+  }
+});
+
+test("Jupiter rejects malformed optional safety booleans without leaking payloads", async (t) => {
+  for (const field of ["isSus", "mintAuthorityDisabled", "freezeAuthorityDisabled"] as const) {
+    await t.test(field, async (fieldTest) => {
+      for (const [label, value] of [
+        ["string false", "false"], ["string true", "true"], ["empty", ""],
+        ["zero", 0], ["one", 1], ["array", ["sensitive-marker"]],
+        ["object", { secret: "sensitive-marker" }]
+      ] as const) {
+        await fieldTest.test(label, async () => {
+          await assert.rejects(() => jupiterSnapshot(field, value), {
+            message: `Jupiter response has invalid ${field === "isSus" ? "audit.isSus" : field === "mintAuthorityDisabled" ? "mint-authority audit" : "freeze-authority audit"}`
+          });
+        });
+      }
     });
   }
 });

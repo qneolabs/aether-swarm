@@ -156,6 +156,42 @@ test("Helius endpoint remains read-only and requires an API key", async () => {
   });
 });
 
+test("Helius degrades live -32600 largest-account incompatibility to unknown concentration", async () => {
+  const payload = await fixture("helius-aeth.json") as {
+    asset: unknown; largestAccounts: unknown; supply: unknown; slot: number;
+  };
+  const params = new Map<string, unknown>();
+  const values: Record<string, unknown> = { getAsset: payload.asset, getTokenSupply: payload.supply, getSlot: payload.slot };
+  const rpc: SolanaRpcReader = {
+    async call<T>(method: string, methodParams?: unknown): Promise<T> {
+      params.set(method, methodParams);
+      if (method === "getTokenLargestAccounts") throw new Error("Solana RPC returned error code -32600");
+      return values[method] as T;
+    }
+  };
+  const snapshot = await new HeliusAssetClient(rpc, () => new Date("2026-09-05T12:00:56.000Z")).getChainSnapshot(mint);
+  assert.equal(snapshot.accountConcentration.status, "unknown");
+  assert.equal(snapshot.ownerConcentration.status, "unknown");
+  assert.equal(snapshot.mintAuthorityRevoked, true);
+  assert.equal(snapshot.freezeAuthorityRevoked, true);
+  assert.deepEqual(params.get("getAsset"), { id: mint, displayOptions: { showFungible: true } });
+});
+
+test("Helius does not suppress unrelated largest-account RPC failures", async () => {
+  const payload = await fixture("helius-aeth.json") as { asset: unknown; supply: unknown; slot: number };
+  const values: Record<string, unknown> = { getAsset: payload.asset, getTokenSupply: payload.supply, getSlot: payload.slot };
+  const rpc: SolanaRpcReader = {
+    async call<T>(method: string): Promise<T> {
+      if (method === "getTokenLargestAccounts") throw new Error("Solana RPC returned error code -32000");
+      return values[method] as T;
+    }
+  };
+  await assert.rejects(
+    () => new HeliusAssetClient(rpc).getChainSnapshot(mint),
+    { message: "Solana RPC returned error code -32000" }
+  );
+});
+
 test("provider consensus fails closed on safety disagreement", async () => {
   const tokenFixture = await fixture("jupiter-token-aeth.json");
   const priceFixture = await fixture("jupiter-price-aeth.json");

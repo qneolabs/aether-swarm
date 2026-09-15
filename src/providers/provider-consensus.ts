@@ -21,6 +21,9 @@ export function requireProviderConsensus(
   now = new Date()
 ): ProviderConsensus {
   if (jupiter.mint !== helius.mint) throw new Error("Helius and Jupiter snapshots identify different mints");
+  if (jupiter.mintAuthorityRevoked === null || jupiter.freezeAuthorityRevoked === null || jupiter.suspicious === null) {
+    throw new Error("Jupiter safety attestations are incomplete");
+  }
   if (jupiter.mintAuthorityRevoked !== helius.mintAuthorityRevoked) {
     throw new Error("Helius and Jupiter disagree on mint authority state");
   }

@@ -50,9 +50,9 @@ export interface JupiterResearchSnapshot {
   holderCount: number;
   providerReportedConcentrationPct: number;
   ownerConcentration: ConcentrationEvidence;
-  mintAuthorityRevoked: boolean;
-  freezeAuthorityRevoked: boolean;
-  suspicious: boolean;
+  mintAuthorityRevoked: boolean | null;
+  freezeAuthorityRevoked: boolean | null;
+  suspicious: boolean | null;
   buySellRatio: number;
   organicScore: number;
   organicScoreLabel: "high" | "medium" | "low";
@@ -73,6 +73,12 @@ function requiredNumber(value: unknown, field: string, minimum = 0): number {
 
 function requiredFiniteNumber(value: unknown, field: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`Jupiter response has invalid ${field}`);
+  return value;
+}
+
+function optionalSafetyBoolean(value: unknown, field: string): boolean | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "boolean") throw new Error(`Jupiter response has invalid ${field}`);
   return value;
 }
 
@@ -139,11 +145,11 @@ export class JupiterTokenClient {
           coverage: { status: "unknown", paginationExhausted: false, evidenceRef: null }
         }
       },
-      mintAuthorityRevoked: requiredBoolean(token.audit.mintAuthorityDisabled, "mint-authority audit"),
-      freezeAuthorityRevoked: requiredBoolean(token.audit.freezeAuthorityDisabled, "freeze-authority audit"),
+      mintAuthorityRevoked: optionalSafetyBoolean(token.audit.mintAuthorityDisabled, "mint-authority audit"),
+      freezeAuthorityRevoked: optionalSafetyBoolean(token.audit.freezeAuthorityDisabled, "freeze-authority audit"),
       // Jupiter documents omission as not flagged, not an explicit safety attestation.
-      // AS-001 deliberately retains the merged explicit-boolean policy.
-      suspicious: requiredBoolean(token.audit.isSus, "audit.isSus"),
+      // Preserve omission as unknown; provider consensus rejects unknown safety attestations.
+      suspicious: optionalSafetyBoolean(token.audit.isSus, "audit.isSus"),
       buySellRatio: buyVolume / sellVolume,
       organicScore: requiredNumber(token.organicScore, "organic score"),
       organicScoreLabel: label,
