@@ -16,5 +16,5 @@ export function runTracer(
   } else {
     reasons.push("deployer history contains successful launches and no known rugs");
   }
-  return { agent: "TRACER", passed: score >= thresholds.passScore, score, reasons };
+  return { agent: "TRACER", passed: candidate.deployerRugCount === 0 && score >= thresholds.passScore, score, reasons };
 }

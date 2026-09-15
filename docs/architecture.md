@@ -38,6 +38,8 @@ The risk manager sizes against equity, per-trade risk, the configured stop dista
 
 Agent scoring thresholds (liquidity floors, concentration caps, curve windows, social scale) live in `src/config/agent-thresholds.ts`. Risk limits (position size, daily loss, staleness) live in `src/config/risk.ts`. Keep those surfaces separate: tuning discovery strictness must not silently change portfolio circuit breakers.
 
+SHIELD always rejects active mint or freeze authorities, and TRACER always rejects known rug deployers, regardless of research score thresholds. These mandatory vetoes cannot be relaxed by lowering a pass score.
+
 ## Backtest assumptions
 
 The backtest is deterministic and processes ordered OHLC bars. It includes entry and exit fees plus directional slippage. Within one bar, the engine checks the stop before profit targets; this deliberately avoids assuming favorable ordering that OHLC data cannot prove.

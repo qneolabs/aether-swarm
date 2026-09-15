@@ -28,5 +28,6 @@ export function runShield(
   }
   if (reasons.length === 0) reasons.push("basic authority, concentration, and liquidity checks passed");
   score = Math.max(0, score);
-  return { agent: "SHIELD", passed: score >= thresholds.passScore, score, reasons };
+  const authoritiesRevoked = candidate.mintAuthorityRevoked === true && candidate.freezeAuthorityRevoked === true;
+  return { agent: "SHIELD", passed: authoritiesRevoked && score >= thresholds.passScore, score, reasons };
 }

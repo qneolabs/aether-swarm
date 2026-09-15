@@ -12,6 +12,20 @@ import { DEFAULT_AGENT_THRESHOLDS } from "../src/config/agent-thresholds.js";
 const safe = SAMPLE_CANDIDATES[0]!;
 const risky = SAMPLE_CANDIDATES[1]!;
 
+test("SHIELD authority veto survives permissive research thresholds", () => {
+  const permissive = { ...DEFAULT_AGENT_THRESHOLDS.shield, passScore: 0.1 };
+  assert.equal(runShield(safe, permissive).passed, true);
+  for (const field of ["mintAuthorityRevoked", "freezeAuthorityRevoked"] as const) {
+    assert.equal(runShield({ ...safe, [field]: false }, permissive).passed, false);
+  }
+});
+
+test("TRACER rug veto survives a zero research score threshold", () => {
+  const permissive = { ...DEFAULT_AGENT_THRESHOLDS.tracer, passScore: 0 };
+  assert.equal(runTracer(safe, permissive).passed, true);
+  assert.equal(runTracer({ ...safe, deployerRugCount: 1 }, permissive).passed, false);
+});
+
 test("RADAR passes the safe sample and fails thin liquidity", () => {
   assert.equal(runRadar(safe).passed, true);
   const thin = runRadar({ ...safe, liquidityUsd: 1_000 });
