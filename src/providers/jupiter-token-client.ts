@@ -1,5 +1,6 @@
 import type { HttpFetchLike } from "./read-only-json-client.js";
 import { ReadOnlyJsonClient } from "./read-only-json-client.js";
+import { JUPITER_METRIC, type ConcentrationEvidence } from "../domain/concentration.js";
 
 interface JupiterStats {
   buyVolume?: unknown;
@@ -46,7 +47,8 @@ export interface JupiterResearchSnapshot {
   liquidityUsd: number;
   marketCapUsd: number;
   holderCount: number;
-  holderConcentrationPct: number;
+  providerReportedConcentrationPct: number;
+  ownerConcentration: ConcentrationEvidence;
   mintAuthorityRevoked: boolean;
   freezeAuthorityRevoked: boolean;
   suspicious: boolean;
@@ -81,7 +83,7 @@ function requiredBoolean(value: unknown, field: string): boolean {
 export class JupiterTokenClient {
   private readonly http: ReadOnlyJsonClient;
 
-  constructor(apiKey?: string, fetcher: HttpFetchLike = fetch) {
+  constructor(apiKey?: string, fetcher: HttpFetchLike = fetch, private readonly now: () => Date = () => new Date()) {
     this.http = new ReadOnlyJsonClient("https://api.jup.ag", apiKey, fetcher);
   }
 
@@ -111,6 +113,8 @@ export class JupiterTokenClient {
     const label = requiredString(token.organicScoreLabel, "organic score label");
     if (label !== "high" && label !== "medium" && label !== "low") throw new Error("Jupiter response has an invalid organic score label");
     const firstPool = token.firstPool?.createdAt ?? token.createdAt;
+    const reportedPct = requiredNumber(token.audit.topHoldersPercentage, "top-holder concentration");
+    if (reportedPct > 100) throw new Error("Jupiter response has invalid top-holder concentration");
 
     return {
       mint: requiredString(token.id, "token mint"),
@@ -121,7 +125,17 @@ export class JupiterTokenClient {
       liquidityUsd: requiredNumber(price.liquidity ?? token.liquidity, "liquidity"),
       marketCapUsd: requiredNumber(token.mcap, "market cap", Number.MIN_VALUE),
       holderCount: requiredNumber(token.holderCount, "holder count"),
-      holderConcentrationPct: requiredNumber(token.audit.topHoldersPercentage, "top-holder concentration"),
+      providerReportedConcentrationPct: reportedPct,
+      ownerConcentration: {
+        status: "unknown", reason: "Jupiter holder metric definition and observation state are unverified",
+        context: {
+          schemaVersion: 1, metric: JUPITER_METRIC, topN: null, denominatorSemantics: "unknown", exclusions: "unknown",
+          cluster: "mainnet-beta", mint, tokenProgram: null, source: "jupiter", method: "tokens/v2/search:audit.topHoldersPercentage",
+          collectedAt: this.now().toISOString(), observedAt: null, slot: null, commitment: null,
+          evidenceRef: `jupiter:${mint}:audit.topHoldersPercentage`,
+          coverage: { status: "unknown", paginationExhausted: false, evidenceRef: null }
+        }
+      },
       mintAuthorityRevoked: requiredBoolean(token.audit.mintAuthorityDisabled, "mint-authority audit"),
       freezeAuthorityRevoked: requiredBoolean(token.audit.freezeAuthorityDisabled, "freeze-authority audit"),
       suspicious: requiredBoolean(token.audit.isSus, "audit.isSus"),

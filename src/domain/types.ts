@@ -1,3 +1,4 @@
+import type { OwnerConcentrationAgreement } from "./concentration.js";
 export type Decision = "approved" | "rejected";
 
 export interface TokenCandidate {
@@ -9,7 +10,7 @@ export interface TokenCandidate {
   priceUsd: number;
   liquidityUsd: number;
   marketCapUsd: number;
-  holderConcentrationPct: number;
+  ownerConcentration: OwnerConcentrationAgreement;
   mintAuthorityRevoked: boolean;
   freezeAuthorityRevoked: boolean;
   deployerRugCount: number;

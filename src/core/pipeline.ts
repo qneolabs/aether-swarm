@@ -9,6 +9,7 @@ import { DEFAULT_EXIT_LADDER } from "../agents/ladder.js";
 import { DEFAULT_RISK_LIMITS, type RiskLimits } from "../config/risk.js";
 import type { PipelineResult, PortfolioState, TokenCandidate } from "../domain/types.js";
 import { PaperBroker } from "./paper-broker.js";
+import { requireOwnerAgreement } from "../domain/concentration.js";
 
 export class SwarmPipeline {
   private readonly seenObservations = new Set<string>();
@@ -26,7 +27,6 @@ export class SwarmPipeline {
       candidate.priceUsd,
       candidate.liquidityUsd,
       candidate.marketCapUsd,
-      candidate.holderConcentrationPct,
       candidate.curveProgressPct,
       candidate.buySellRatio,
       candidate.socialMentions24h
@@ -34,13 +34,15 @@ export class SwarmPipeline {
     if (numericValues.some((value) => !Number.isFinite(value) || value < 0)) {
       preflightReasons.push("candidate contains invalid numeric market data");
     }
-    if (candidate.holderConcentrationPct > 100 || candidate.curveProgressPct > 100) {
+    if (candidate.curveProgressPct > 100) {
       preflightReasons.push("candidate percentage fields exceed 100%");
     }
     if (candidate.priceUsd === 0 || candidate.marketCapUsd === 0) preflightReasons.push("candidate price and market cap must be positive");
     if (!candidate.mint.trim() || !candidate.symbol.trim()) preflightReasons.push("candidate identity is incomplete");
     if (candidate.ageMinutes > this.limits.maxCandidateAgeMinutes) preflightReasons.push("candidate exceeds the maximum launch age");
     const nowMs = this.now().getTime();
+    try { requireOwnerAgreement(candidate.ownerConcentration, candidate.mint, new Date(nowMs)); }
+    catch { preflightReasons.push("owner concentration evidence is missing, invalid, incompatible or stale"); }
     const detectedAtMs = Date.parse(candidate.detectedAt);
     const observedAtMs = Date.parse(candidate.observedAt);
     const stalenessMs = nowMs - observedAtMs;
@@ -71,7 +73,7 @@ export class SwarmPipeline {
       reasons: [...preflight.reasons, ...cortexIdea.reasons]
     };
     const risk = runRiskManager(idea, portfolio, this.limits);
-    const fill = risk.approved ? this.broker.buy(candidate, risk.positionSizeUsd) : undefined;
+    const fill = risk.approved ? this.broker.buy(candidate, risk.positionSizeUsd, new Date(nowMs)) : undefined;
     return {
       preflight,
       idea,

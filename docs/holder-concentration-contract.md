@@ -1,6 +1,6 @@
 # Holder concentration contract v1
 
-Status: proposed implementation contract; runtime enforcement is pending.
+Status: runtime enforcement implemented on the follow-up branch; independent review and merge pending. Live-provider owner evidence remains unavailable and fails closed.
 Project: AS-001 only. Reviewed baseline: `4f4854dc1c4c0e9eb8c09cfef54c7e96e37dbf5b`.
 Source: Work Core readiness review `art_d2e1fa397188`.
 Documentation checked: 2026-09-15.
@@ -101,9 +101,9 @@ and explicitly mark synthetic fixture semantics. Keep original evidence unchange
 Tests may construct comparable known observations to exercise success; real
 Jupiter data remains diagnostic until its contract is established.
 
-The current runtime does not enforce this document yet. Architecture prose
-describing top-ten holders and the old successful consensus fixture must be
-updated together with the enforcement patch.
+The follow-up runtime enforces this contract and migrates architecture prose and
+the successful synthetic replay. Source age, source skew and future-time policy
+limits must all be present; future collection metadata cannot certify evidence.
 
 ## Implementation acceptance criteria
 
@@ -137,6 +137,6 @@ record a distinct compatibility task before live observation capture.
 
 No authenticated live responses were collected. Representative provider data and
 Jupiter definition confirmation remain prerequisites for certifying real
-cross-provider owner concentration. This document scopes the implementation;
-it does not claim that provider compatibility, runtime enforcement or capture/
-replay is complete.
+cross-provider owner concentration. Runtime enforcement and synthetic replay are
+implemented on the follow-up branch. Provider compatibility and representative
+capture/replay remain unverified; independent review and merge are pending.

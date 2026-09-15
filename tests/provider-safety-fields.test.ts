@@ -65,7 +65,7 @@ test("Jupiter requires an explicit suspicious flag and consensus rejects true", 
   const helius = await heliusSnapshot("mint_authority", null);
   const safe = await jupiterSnapshot(false);
   assert.equal(safe.suspicious, false);
-  assert.equal(requireProviderConsensus(safe, helius).mint, mint);
+  assert.throws(() => requireProviderConsensus(safe, helius), /concentration/);
   const suspicious = await jupiterSnapshot(true);
   assert.equal(suspicious.suspicious, true);
   assert.throws(() => requireProviderConsensus(suspicious, helius), /marked the token as suspicious/);

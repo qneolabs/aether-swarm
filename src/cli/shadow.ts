@@ -12,7 +12,7 @@ interface RecordedCandidateFixture {
   bundle: CandidateObservationBundle;
 }
 
-const fixture = JSON.parse(await readFile(resolve("fixtures", "providers", "candidate-observations-aeth.json"), "utf8")) as RecordedCandidateFixture;
+const fixture = JSON.parse(await readFile(resolve("fixtures", "providers", "candidate-observations-owner-v1.json"), "utf8")) as RecordedCandidateFixture;
 const referenceTime = new Date(fixture.referenceTime);
 if (!Number.isFinite(referenceTime.getTime())) throw new Error("recorded candidate fixture has an invalid reference time");
 const candidate = assembleCandidate(fixture.bundle, referenceTime);
@@ -39,7 +39,7 @@ const verification = await verifyJournal(journalPath);
 console.log(JSON.stringify({
   version: "0.3.0",
   mode: "shadow",
-  provider: "recorded-fixture",
+  provider: "synthetic-complete-owner-replay-v1",
   status: evaluation.status,
   decision: evaluation.result?.idea.decision ?? null,
   riskApproved: evaluation.result?.risk.approved ?? false,

@@ -90,9 +90,13 @@ If a broadcaster times out or returns an invalid receipt after accepting a signe
 
 ## Provider and shadow-data boundary
 
-The Helius adapter uses only allowlisted read methods. It combines DAS `getAsset`, largest token accounts, token supply, and the current slot to derive authority state and a top-ten holder concentration. The Jupiter adapter reads Tokens V2 and Price V3, requires the exact requested mint, cross-checks the two reported prices within 2%, and rejects missing audit or five-minute trading fields.
+The Helius adapter uses only allowlisted read methods. DAS supplies authority state. Largest token accounts and mint supply retain their response slots and request finalized commitment. A separate current-slot read cannot establish concentration coherence. These reads lack complete owner coverage, program verification and source observation time, so the adapter cannot produce known owner concentration. The Jupiter adapter retains its reported percentage only as a diagnostic with unspecified semantics. Its existing identity, price, authority and suspicious-token checks remain in force.
 
-Helius and Jupiter snapshots are compared before use. Authority disagreement, excessive concentration disagreement, mint mismatch, or a Jupiter suspicious-token flag fails closed. Neither source is allowed to invent deployer history, bonding-curve progress, or social activity; those require independent providers before a live candidate is complete.
+Concentration evidence is tagged known, unknown or invalid. Account and token-owner authority rankings have separate metric identifiers. Known owner evidence retains every account, raw balance, owner, supply, slot, commitment and coverage reference. Consumers recompute the derivation, reject duplicates and incomplete pagination, reconcile all balances to supply and require coherent state. Unsupported token-program semantics remain unknown. No exclusions or beneficial-owner claims are supported in v1.
+
+Consensus requires two separately sourced, compatible known owner observations. Metric, mint, cluster, program, supply, slot, commitment and exclusions must match; source observation times must align. BigInt cross-products enforce the existing five-percentage-point tolerance and SHIELD concentration cap without rounding. Display percentages never drive decisions. Unknown or incompatible evidence is rejected by consensus, candidate assembly, pipeline preflight and PaperBroker. SHIELD treats an exceeded cap as a mandatory veto even if its pass score is lowered. Existing risk limits and other vetoes remain unchanged.
+
+The current Helius/Jupiter observations therefore fail closed at concentration consensus. Neither source invents owner coverage, deployer history, bonding-curve progress or social activity. Jupiter schema/authentication reconciliation remains a separate prerequisite before representative live capture.
 
 Provider contract fixtures are sanitized and deterministic. Live responses must be recorded separately with collection timestamps and reviewed for schema changes before being promoted into replay datasets.
 
@@ -104,4 +108,4 @@ provider consensus. Missing or malformed flags never imply safety.
 The synthetic safe-token fixture explicitly sets `audit.isSus` to false; this is
 test data, not a claim about any live provider response.
 
-Shadow mode uses the normal decision and risk pipeline with recorded provider observations, creates paper fills only, appends to a hash-chained journal, and atomically claims each mint/observation tuple on disk. A second process using the same claim directory cannot process the same observation again, while a genuinely newer observation remains eligible.
+Shadow mode uses the normal decision and risk pipeline with the explicitly synthetic complete-owner replay `candidate-observations-owner-v1.json`. It proves downstream mechanics, not live-provider compatibility. Legacy percentage-only fixtures are not upgraded into evidence. Shadow creates paper fills only, appends to a hash-chained journal, and atomically claims each mint/observation tuple on disk. A second process using the same claim directory cannot process the same observation again, while a genuinely newer observation remains eligible.

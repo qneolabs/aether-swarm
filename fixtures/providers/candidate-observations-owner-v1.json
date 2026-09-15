@@ -1,0 +1,1023 @@
+{
+  "referenceTime": "2026-09-05T12:01:00.000Z",
+  "bundle": {
+    "discovery": {
+      "mint": "11111111111111111111111111111WjA",
+      "symbol": "AETH",
+      "detectedAt": "2026-09-05T11:47:00.000Z",
+      "observedAt": "2026-09-05T12:00:52.000Z"
+    },
+    "chain": {
+      "mint": "11111111111111111111111111111WjA",
+      "observedAt": "2026-09-05T12:00:54.000Z",
+      "mintAuthorityRevoked": true,
+      "freezeAuthorityRevoked": true,
+      "deployerRugCount": 0,
+      "deployerSuccessfulLaunches": 2,
+      "ownerConcentration": {
+        "schemaVersion": 1,
+        "observations": [
+          {
+            "status": "known",
+            "context": {
+              "schemaVersion": 1,
+              "metric": "top10-token-owners/total-mint-supply/v1",
+              "topN": 10,
+              "denominatorSemantics": "total-mint-supply/v1",
+              "exclusions": "none/v1",
+              "cluster": "devnet",
+              "mint": "11111111111111111111111111111WjA",
+              "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "source": "synthetic-chain-a",
+              "method": "synthetic-complete-population",
+              "collectedAt": "2026-09-05T12:00:54.000Z",
+              "observedAt": "2026-09-05T12:00:54.000Z",
+              "slot": 100,
+              "commitment": "finalized",
+              "evidenceRef": "fixture:synthetic-chain-a",
+              "coverage": {
+                "status": "complete",
+                "paginationExhausted": true,
+                "evidenceRef": "fixture:synthetic-chain-a:population"
+              }
+            },
+            "numeratorRaw": "210",
+            "denominatorRaw": "1000",
+            "displayPct": 21,
+            "input": {
+              "context": {
+                "schemaVersion": 1,
+                "metric": "top10-token-owners/total-mint-supply/v1",
+                "topN": 10,
+                "denominatorSemantics": "total-mint-supply/v1",
+                "exclusions": "none/v1",
+                "cluster": "devnet",
+                "mint": "11111111111111111111111111111WjA",
+                "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                "source": "synthetic-chain-a",
+                "method": "synthetic-complete-population",
+                "collectedAt": "2026-09-05T12:00:54.000Z",
+                "observedAt": "2026-09-05T12:00:54.000Z",
+                "slot": 100,
+                "commitment": "finalized",
+                "evidenceRef": "fixture:synthetic-chain-a",
+                "coverage": {
+                  "status": "complete",
+                  "paginationExhausted": true,
+                  "evidenceRef": "fixture:synthetic-chain-a:population"
+                }
+              },
+              "supply": {
+                "amountRaw": "1000",
+                "mint": "11111111111111111111111111111WjA",
+                "slot": 100,
+                "commitment": "finalized"
+              },
+              "accounts": [
+                {
+                  "address": "11111111111111111111111111111112",
+                  "owner": "1111111111111111111111111111113yS",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111113",
+                  "owner": "1111111111111111111111111111113yT",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111114",
+                  "owner": "1111111111111111111111111111113yU",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111115",
+                  "owner": "1111111111111111111111111111113yV",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111116",
+                  "owner": "1111111111111111111111111111113yW",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111117",
+                  "owner": "1111111111111111111111111111113yX",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111118",
+                  "owner": "1111111111111111111111111111113yY",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111119",
+                  "owner": "1111111111111111111111111111113yZ",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111A",
+                  "owner": "1111111111111111111111111111113ya",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111B",
+                  "owner": "1111111111111111111111111111113yb",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111C",
+                  "owner": "1111111111111111111111111111113yc",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111D",
+                  "owner": "1111111111111111111111111111113yd",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111E",
+                  "owner": "1111111111111111111111111111113ye",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111F",
+                  "owner": "1111111111111111111111111111113yf",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111G",
+                  "owner": "1111111111111111111111111111113yg",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111H",
+                  "owner": "1111111111111111111111111111113yh",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111J",
+                  "owner": "1111111111111111111111111111113yi",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111K",
+                  "owner": "1111111111111111111111111111113yj",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111L",
+                  "owner": "1111111111111111111111111111113yk",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111M",
+                  "owner": "1111111111111111111111111111113ym",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111N",
+                  "owner": "1111111111111111111111111111113yn",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111P",
+                  "owner": "1111111111111111111111111111113yo",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111Q",
+                  "owner": "1111111111111111111111111111113yp",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111R",
+                  "owner": "1111111111111111111111111111113yq",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111S",
+                  "owner": "1111111111111111111111111111113yr",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111T",
+                  "owner": "1111111111111111111111111111113ys",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111U",
+                  "owner": "1111111111111111111111111111113yt",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111V",
+                  "owner": "1111111111111111111111111111113yu",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111W",
+                  "owner": "1111111111111111111111111111113yv",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111X",
+                  "owner": "1111111111111111111111111111113yw",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111Y",
+                  "owner": "1111111111111111111111111111113yx",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111Z",
+                  "owner": "1111111111111111111111111111113yy",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111a",
+                  "owner": "1111111111111111111111111111113yz",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111b",
+                  "owner": "1111111111111111111111111111113z1",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111c",
+                  "owner": "1111111111111111111111111111113z2",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111d",
+                  "owner": "1111111111111111111111111111113z3",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111e",
+                  "owner": "1111111111111111111111111111113z4",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111f",
+                  "owner": "1111111111111111111111111111113z5",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111g",
+                  "owner": "1111111111111111111111111111113z6",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111h",
+                  "owner": "1111111111111111111111111111113z7",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111i",
+                  "owner": "1111111111111111111111111111113z8",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111j",
+                  "owner": "1111111111111111111111111111113z9",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111k",
+                  "owner": "1111111111111111111111111111113zA",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111m",
+                  "owner": "1111111111111111111111111111113zB",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111n",
+                  "owner": "1111111111111111111111111111113zC",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111o",
+                  "owner": "1111111111111111111111111111113zD",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111p",
+                  "owner": "1111111111111111111111111111113zE",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111q",
+                  "owner": "1111111111111111111111111111113zF",
+                  "amountRaw": "13",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                }
+              ]
+            }
+          },
+          {
+            "status": "known",
+            "context": {
+              "schemaVersion": 1,
+              "metric": "top10-token-owners/total-mint-supply/v1",
+              "topN": 10,
+              "denominatorSemantics": "total-mint-supply/v1",
+              "exclusions": "none/v1",
+              "cluster": "devnet",
+              "mint": "11111111111111111111111111111WjA",
+              "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "source": "synthetic-chain-b",
+              "method": "synthetic-complete-population",
+              "collectedAt": "2026-09-05T12:00:54.000Z",
+              "observedAt": "2026-09-05T12:00:54.000Z",
+              "slot": 100,
+              "commitment": "finalized",
+              "evidenceRef": "fixture:synthetic-chain-b",
+              "coverage": {
+                "status": "complete",
+                "paginationExhausted": true,
+                "evidenceRef": "fixture:synthetic-chain-b:population"
+              }
+            },
+            "numeratorRaw": "210",
+            "denominatorRaw": "1000",
+            "displayPct": 21,
+            "input": {
+              "context": {
+                "schemaVersion": 1,
+                "metric": "top10-token-owners/total-mint-supply/v1",
+                "topN": 10,
+                "denominatorSemantics": "total-mint-supply/v1",
+                "exclusions": "none/v1",
+                "cluster": "devnet",
+                "mint": "11111111111111111111111111111WjA",
+                "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                "source": "synthetic-chain-b",
+                "method": "synthetic-complete-population",
+                "collectedAt": "2026-09-05T12:00:54.000Z",
+                "observedAt": "2026-09-05T12:00:54.000Z",
+                "slot": 100,
+                "commitment": "finalized",
+                "evidenceRef": "fixture:synthetic-chain-b",
+                "coverage": {
+                  "status": "complete",
+                  "paginationExhausted": true,
+                  "evidenceRef": "fixture:synthetic-chain-b:population"
+                }
+              },
+              "supply": {
+                "amountRaw": "1000",
+                "mint": "11111111111111111111111111111WjA",
+                "slot": 100,
+                "commitment": "finalized"
+              },
+              "accounts": [
+                {
+                  "address": "11111111111111111111111111111112",
+                  "owner": "1111111111111111111111111111113yS",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111113",
+                  "owner": "1111111111111111111111111111113yT",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111114",
+                  "owner": "1111111111111111111111111111113yU",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111115",
+                  "owner": "1111111111111111111111111111113yV",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111116",
+                  "owner": "1111111111111111111111111111113yW",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111117",
+                  "owner": "1111111111111111111111111111113yX",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111118",
+                  "owner": "1111111111111111111111111111113yY",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "11111111111111111111111111111119",
+                  "owner": "1111111111111111111111111111113yZ",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111A",
+                  "owner": "1111111111111111111111111111113ya",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111B",
+                  "owner": "1111111111111111111111111111113yb",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111C",
+                  "owner": "1111111111111111111111111111113yc",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111D",
+                  "owner": "1111111111111111111111111111113yd",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111E",
+                  "owner": "1111111111111111111111111111113ye",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111F",
+                  "owner": "1111111111111111111111111111113yf",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111G",
+                  "owner": "1111111111111111111111111111113yg",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111H",
+                  "owner": "1111111111111111111111111111113yh",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111J",
+                  "owner": "1111111111111111111111111111113yi",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111K",
+                  "owner": "1111111111111111111111111111113yj",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111L",
+                  "owner": "1111111111111111111111111111113yk",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111M",
+                  "owner": "1111111111111111111111111111113ym",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111N",
+                  "owner": "1111111111111111111111111111113yn",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111P",
+                  "owner": "1111111111111111111111111111113yo",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111Q",
+                  "owner": "1111111111111111111111111111113yp",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111R",
+                  "owner": "1111111111111111111111111111113yq",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111S",
+                  "owner": "1111111111111111111111111111113yr",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111T",
+                  "owner": "1111111111111111111111111111113ys",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111U",
+                  "owner": "1111111111111111111111111111113yt",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111V",
+                  "owner": "1111111111111111111111111111113yu",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111W",
+                  "owner": "1111111111111111111111111111113yv",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111X",
+                  "owner": "1111111111111111111111111111113yw",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111Y",
+                  "owner": "1111111111111111111111111111113yx",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111Z",
+                  "owner": "1111111111111111111111111111113yy",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111a",
+                  "owner": "1111111111111111111111111111113yz",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111b",
+                  "owner": "1111111111111111111111111111113z1",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111c",
+                  "owner": "1111111111111111111111111111113z2",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111d",
+                  "owner": "1111111111111111111111111111113z3",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111e",
+                  "owner": "1111111111111111111111111111113z4",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111f",
+                  "owner": "1111111111111111111111111111113z5",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111g",
+                  "owner": "1111111111111111111111111111113z6",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111h",
+                  "owner": "1111111111111111111111111111113z7",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111i",
+                  "owner": "1111111111111111111111111111113z8",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111j",
+                  "owner": "1111111111111111111111111111113z9",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111k",
+                  "owner": "1111111111111111111111111111113zA",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111m",
+                  "owner": "1111111111111111111111111111113zB",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111n",
+                  "owner": "1111111111111111111111111111113zC",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111o",
+                  "owner": "1111111111111111111111111111113zD",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111p",
+                  "owner": "1111111111111111111111111111113zE",
+                  "amountRaw": "21",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                },
+                {
+                  "address": "1111111111111111111111111111111q",
+                  "owner": "1111111111111111111111111111113zF",
+                  "amountRaw": "13",
+                  "mint": "11111111111111111111111111111WjA",
+                  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                  "slot": 100,
+                  "commitment": "finalized"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "market": {
+      "mint": "11111111111111111111111111111WjA",
+      "observedAt": "2026-09-05T12:00:55.000Z",
+      "priceUsd": 0.00421,
+      "liquidityUsd": 48000,
+      "marketCapUsd": 310000,
+      "curveProgressPct": 43,
+      "buySellRatio": 1.8
+    },
+    "social": {
+      "mint": "11111111111111111111111111111WjA",
+      "observedAt": "2026-09-05T12:00:53.000Z",
+      "socialMentions24h": 240
+    }
+  },
+  "kind": "synthetic-complete-owner-replay-v1"
+}

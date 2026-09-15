@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PaperFill, TokenCandidate } from "../domain/types.js";
+import { requireOwnerAgreement } from "../domain/concentration.js";
 
 export class PaperBroker {
   constructor(
@@ -8,6 +9,7 @@ export class PaperBroker {
   ) {}
 
   buy(candidate: TokenCandidate, notionalUsd: number, now = new Date()): PaperFill {
+    requireOwnerAgreement(candidate.ownerConcentration, candidate.mint, now);
     if (notionalUsd <= 0) throw new Error("paper order notional must be positive");
     const fillPriceUsd = candidate.priceUsd * (1 + this.slippageBps / 10_000);
     const feeUsd = notionalUsd * this.feeBps / 10_000;
