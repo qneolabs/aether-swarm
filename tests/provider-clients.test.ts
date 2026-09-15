@@ -8,6 +8,8 @@ import { JupiterTokenClient } from "../src/providers/jupiter-token-client.js";
 import { requireProviderConsensus } from "../src/providers/provider-consensus.js";
 import { ReadOnlyJsonClient } from "../src/providers/read-only-json-client.js";
 import type { SolanaRpcReader } from "../src/providers/read-only-solana-rpc.js";
+import { syntheticOwnerAgreement, SYNTHETIC_MINT } from "../src/data/synthetic-concentration.js";
+import { requireOwnerAgreement } from "../src/domain/concentration.js";
 
 const mint = "DemoMintSafe1111111111111111111111111111111";
 
@@ -55,10 +57,11 @@ test("Jupiter fixture normalizes token and Price V3 data", async () => {
   assert.equal(snapshot.priceUsd, 0.00421);
   assert.equal(snapshot.buySellRatio, 1.8);
   assert.equal(snapshot.mintAuthorityRevoked, true);
-  assert.equal(snapshot.holderConcentrationPct, 21);
+  assert.equal(snapshot.providerReportedConcentrationPct, 21);
+  assert.equal(snapshot.ownerConcentration.status, "unknown");
 });
 
-test("Helius fixture computes top-ten concentration and authority state", async () => {
+test("legacy Helius fixture cannot certify concentration but preserves authority state", async () => {
   const payload = await fixture("helius-aeth.json") as {
     asset: unknown;
     largestAccounts: unknown;
@@ -77,7 +80,8 @@ test("Helius fixture computes top-ten concentration and authority state", async 
     }
   };
   const snapshot = await new HeliusAssetClient(rpc, () => new Date("2026-09-05T12:00:56.000Z")).getChainSnapshot(mint);
-  assert.equal(snapshot.holderConcentrationPct, 21);
+  assert.equal(snapshot.accountConcentration.status, "invalid");
+  assert.equal(snapshot.ownerConcentration.status, "invalid");
   assert.equal(snapshot.mintAuthorityRevoked, true);
   assert.equal(snapshot.freezeAuthorityRevoked, true);
   assert.equal(snapshot.slot, 348004026);
@@ -106,25 +110,31 @@ test("Helius endpoint remains read-only and requires an API key", async () => {
 test("provider consensus fails closed on safety disagreement", async () => {
   const tokenFixture = await fixture("jupiter-token-aeth.json");
   const priceFixture = await fixture("jupiter-price-aeth.json");
-  const jupiter = await new JupiterTokenClient(undefined, async (url) => {
+  const rawJupiter = await new JupiterTokenClient(undefined, async (url) => {
     return new Response(JSON.stringify(url.includes("/price/v3") ? priceFixture : tokenFixture));
   }).getResearchSnapshot(mint);
+  const now = new Date("2026-09-05T12:01:00.000Z");
+  const pair = syntheticOwnerAgreement(SYNTHETIC_MINT, "2026-09-05T12:00:56.000Z");
+  // Synthetic comparable observations explicitly replace unverified provider diagnostics.
+  const jupiter = { ...rawJupiter, mint: SYNTHETIC_MINT, ownerConcentration: pair.observations[0] };
   const helius = {
-    mint,
+    mint: SYNTHETIC_MINT,
     observedAt: "2026-09-05T12:00:56.000Z",
     slot: 348004026,
     supplyRaw: "1000000000000",
     decimals: 6,
-    holderConcentrationPct: 21,
+    accountConcentration: pair.observations[1],
+    ownerConcentration: pair.observations[1],
     mintAuthorityRevoked: true,
     freezeAuthorityRevoked: true
   };
-  assert.equal(requireProviderConsensus(jupiter, helius).holderConcentrationPct, 21);
+  assert.equal(requireOwnerAgreement(requireProviderConsensus(jupiter, helius, 5, now).ownerConcentration, SYNTHETIC_MINT).displayPct, 21);
   assert.throws(() => requireProviderConsensus(jupiter, { ...helius, mintAuthorityRevoked: false }), /disagree/i);
-  assert.throws(() => requireProviderConsensus(jupiter, { ...helius, holderConcentrationPct: 40 }), /allowed difference/i);
+  const high = syntheticOwnerAgreement(SYNTHETIC_MINT, "2026-09-05T12:00:56.000Z", 40);
+  assert.throws(() => requireProviderConsensus(jupiter, { ...helius, ownerConcentration: high.observations[1] }, 5, now), /allowed difference/i);
   const bothUnsafe = requireProviderConsensus(
     { ...jupiter, mintAuthorityRevoked: false, freezeAuthorityRevoked: false },
-    { ...helius, mintAuthorityRevoked: false, freezeAuthorityRevoked: false }
+    { ...helius, mintAuthorityRevoked: false, freezeAuthorityRevoked: false }, 5, now
   );
   assert.equal(bothUnsafe.mintAuthorityRevoked, false);
   assert.equal(bothUnsafe.freezeAuthorityRevoked, false);

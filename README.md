@@ -24,7 +24,7 @@ Version `0.3.0` adds credential-safe Helius/Jupiter research clients and persist
 - Transaction simulation is checked for age, slot, blockhash, price impact, fees, and compute use.
 - Execution approval is bound to the intent, simulated transaction digest, policy fingerprint, and an independent quorum.
 - Replay protection permits an approved transaction to be claimed only once.
-- Helius and Jupiter safety observations must reach consensus before downstream use.
+- Two compatible known owner-concentration observations must reach consensus before downstream use. Current Helius/Jupiter concentration evidence fails closed; successful paper/shadow examples use explicit synthetic complete-owner populations.
 - Durable file claims survive process restarts and use atomic create-if-absent semantics.
 
 ## Quick start
@@ -52,7 +52,7 @@ JUPITER_API_KEY=your_jupiter_key
 
 Helius requires an API key. Jupiter supports low-rate keyless prototyping, but a separately scoped key is expected for production shadow collection. `pnpm run providers:status` reports only whether each key exists; it never prints their values.
 
-The checked-in files under `fixtures/providers/` are sanitized contract fixtures, not live market observations. They let CI detect provider schema drift without network access or secrets.
+The checked-in files under `fixtures/providers/` are sanitized contract fixtures, not live market observations. They test the modeled contracts without network access or secrets; they cannot establish live schema compatibility. Jupiter documented schema and authentication reconciliation remains a separate prerequisite before representative live capture.
 
 ## Architecture
 

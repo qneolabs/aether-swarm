@@ -1,5 +1,6 @@
 import { DEFAULT_AGENT_THRESHOLDS, type AgentThresholds } from "../config/agent-thresholds.js";
 import type { AgentFinding, TokenCandidate } from "../domain/types.js";
+import { concentrationExceeds, requireOwnerAgreement } from "../domain/concentration.js";
 
 export function runShield(
   candidate: TokenCandidate,
@@ -15,7 +16,16 @@ export function runShield(
     score -= 0.35;
     reasons.push("freeze authority remains active");
   }
-  if (candidate.holderConcentrationPct > thresholds.maxHolderConcentrationPct) {
+  let concentrationValid = true;
+  let aboveThreshold = false;
+  try {
+    aboveThreshold = concentrationExceeds(requireOwnerAgreement(candidate.ownerConcentration, candidate.mint), thresholds.maxHolderConcentrationPct);
+  } catch {
+    concentrationValid = false;
+    score -= 0.45;
+    reasons.push("owner concentration evidence is unknown, invalid or incompatible");
+  }
+  if (aboveThreshold) {
     score -= 0.45;
     reasons.push(`top-holder concentration exceeds ${thresholds.maxHolderConcentrationPct}%`);
   }
@@ -29,5 +39,5 @@ export function runShield(
   if (reasons.length === 0) reasons.push("basic authority, concentration, and liquidity checks passed");
   score = Math.max(0, score);
   const authoritiesRevoked = candidate.mintAuthorityRevoked === true && candidate.freezeAuthorityRevoked === true;
-  return { agent: "SHIELD", passed: authoritiesRevoked && score >= thresholds.passScore, score, reasons };
+  return { agent: "SHIELD", passed: authoritiesRevoked && concentrationValid && !aboveThreshold && score >= thresholds.passScore, score, reasons };
 }

@@ -6,28 +6,29 @@ import {
   type CandidateObservationBundle
 } from "../src/providers/candidate-assembler.js";
 import { ReadOnlySolanaRpcClient } from "../src/providers/read-only-solana-rpc.js";
+import { syntheticOwnerAgreement, SYNTHETIC_MINT } from "../src/data/synthetic-concentration.js";
 
 const now = new Date("2026-09-05T12:01:00.000Z");
 
 function bundle(): CandidateObservationBundle {
   return {
     discovery: {
-      mint: "Mint111",
+      mint: SYNTHETIC_MINT,
       symbol: "AETH",
       detectedAt: "2026-09-05T11:56:00.000Z",
       observedAt: "2026-09-05T12:00:50.000Z"
     },
     chain: {
-      mint: "Mint111",
+      mint: SYNTHETIC_MINT,
       observedAt: "2026-09-05T12:00:52.000Z",
-      holderConcentrationPct: 20,
+      ownerConcentration: syntheticOwnerAgreement(SYNTHETIC_MINT, "2026-09-05T12:00:52.000Z", 20),
       mintAuthorityRevoked: true,
       freezeAuthorityRevoked: true,
       deployerRugCount: 0,
       deployerSuccessfulLaunches: 2
     },
     market: {
-      mint: "Mint111",
+      mint: SYNTHETIC_MINT,
       observedAt: "2026-09-05T12:00:55.000Z",
       priceUsd: 0.0042,
       liquidityUsd: 48_000,
@@ -36,7 +37,7 @@ function bundle(): CandidateObservationBundle {
       buySellRatio: 1.8
     },
     social: {
-      mint: "Mint111",
+      mint: SYNTHETIC_MINT,
       observedAt: "2026-09-05T12:00:51.000Z",
       socialMentions24h: 240
     }
@@ -45,7 +46,7 @@ function bundle(): CandidateObservationBundle {
 
 test("candidate assembler requires fresh, time-aligned observations for one mint", () => {
   const candidate = assembleCandidate(bundle(), now);
-  assert.equal(candidate.mint, "Mint111");
+  assert.equal(candidate.mint, SYNTHETIC_MINT);
   assert.equal(candidate.ageMinutes, 5);
   assert.equal(candidate.observedAt, "2026-09-05T12:00:50.000Z");
 
@@ -85,7 +86,7 @@ test("composite provider assembles independent observations into one candidate",
     undefined,
     () => now
   );
-  const candidate = await provider.observe("Mint111");
+  const candidate = await provider.observe(SYNTHETIC_MINT);
   assert.equal(candidate.symbol, "AETH");
   await assert.rejects(() => provider.observe(" "), /mint is required/i);
   await assert.rejects(() => provider.observe("DifferentMint"), /different mint/i);

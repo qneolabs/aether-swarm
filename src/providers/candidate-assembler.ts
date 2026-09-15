@@ -1,4 +1,5 @@
 import type { TokenCandidate } from "../domain/types.js";
+import { requireOwnerAgreement, type OwnerConcentrationAgreement } from "../domain/concentration.js";
 
 interface TimedObservation {
   mint: string;
@@ -11,7 +12,7 @@ export interface DiscoveryObservation extends TimedObservation {
 }
 
 export interface ChainSafetyObservation extends TimedObservation {
-  holderConcentrationPct: number;
+  ownerConcentration: OwnerConcentrationAgreement;
   mintAuthorityRevoked: boolean;
   freezeAuthorityRevoked: boolean;
   deployerRugCount: number;
@@ -91,6 +92,7 @@ export function assembleCandidate(
   if (!Number.isFinite(detectedAt)) throw new Error("token detection timestamp is invalid");
   if (detectedAt > now.getTime() + policy.maxFutureSkewSeconds * 1_000) throw new Error("token detection timestamp is unexpectedly in the future");
   const ageMinutes = Math.max(0, (now.getTime() - detectedAt) / 60_000);
+  requireOwnerAgreement(bundle.chain.ownerConcentration, bundle.discovery.mint, now);
 
   return {
     mint: bundle.discovery.mint,
@@ -101,7 +103,7 @@ export function assembleCandidate(
     priceUsd: bundle.market.priceUsd,
     liquidityUsd: bundle.market.liquidityUsd,
     marketCapUsd: bundle.market.marketCapUsd,
-    holderConcentrationPct: bundle.chain.holderConcentrationPct,
+    ownerConcentration: bundle.chain.ownerConcentration,
     mintAuthorityRevoked: bundle.chain.mintAuthorityRevoked,
     freezeAuthorityRevoked: bundle.chain.freezeAuthorityRevoked,
     deployerRugCount: bundle.chain.deployerRugCount,
