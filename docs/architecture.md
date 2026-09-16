@@ -96,15 +96,18 @@ Concentration evidence is tagged known, unknown or invalid. Account and token-ow
 
 Consensus requires two separately sourced, compatible known owner observations. Metric, mint, cluster, program, supply, slot, commitment and exclusions must match; source observation times must align. BigInt cross-products enforce the existing five-percentage-point tolerance and SHIELD concentration cap without rounding. Display percentages never drive decisions. Unknown or incompatible evidence is rejected by consensus, candidate assembly, pipeline preflight and PaperBroker. SHIELD treats an exceeded cap as a mandatory veto even if its pass score is lowered. Existing risk limits and other vetoes remain unchanged.
 
-The current Helius/Jupiter observations therefore fail closed at concentration consensus. Neither source invents owner coverage, deployer history, bonding-curve progress or social activity. Jupiter schema/authentication reconciliation remains a separate prerequisite before representative live capture.
+The current Helius/Jupiter observations therefore fail closed at concentration consensus. Neither source invents owner coverage, deployer history, bonding-curve progress or social activity. PR #12 completed representative authenticated read-only adapter probes, recorded in Work Core. Those probes did not establish complete decision evidence; see the [current provider policy](jupiter-schema-auth.md).
 
 Provider contract fixtures are sanitized and deterministic. Live responses must be recorded separately with collection timestamps and reviewed for schema changes before being promoted into replay datasets.
 
 Safety fields must be explicit: Helius mint/freeze authority fields accept only
 null (revoked) or a nonempty string (active). Missing or malformed values reject
-the snapshot; this checks field shape, not address validity. Jupiter `audit.isSus`
-must be a boolean: false permits further checks, while true is rejected by
-provider consensus. Missing or malformed flags never imply safety.
+the snapshot; this checks field shape, not address validity. Jupiter omitted/null
+authority and suspicious flags are retained as null/unknown by the adapter and
+rejected by consensus. Malformed nonbooleans reject the snapshot. An explicit
+false suspicious flag permits further checks; true remains a consensus veto.
+The exact observed Helius largest-accounts error -32600 yields unknown
+concentration; other RPC failures still propagate. Missing evidence never implies safety.
 The synthetic safe-token fixture explicitly sets `audit.isSus` to false; this is
 test data, not a claim about any live provider response.
 

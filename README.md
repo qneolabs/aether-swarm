@@ -52,7 +52,7 @@ JUPITER_API_KEY=your_jupiter_key
 
 AS-001 requires both Helius and Jupiter API keys for configured provider access. Jupiter keys are sent only in the `x-api-key` header; redirects are rejected. `pnpm run providers:status` reports configuration only and never prints keys or contacts providers. Even with both keys configured, authentication and live-data readiness remain unverified. See [Jupiter schema and authentication policy](docs/jupiter-schema-auth.md).
 
-The checked-in files under `fixtures/providers/` are sanitized contract fixtures, not live market observations. They test the modeled contracts without network access or secrets; they cannot establish live schema compatibility. Jupiter documented schema and authentication reconciliation remains a separate prerequisite before representative live capture.
+The checked-in files under `fixtures/providers/` are sanitized contract fixtures, not live market observations. They test modeled contracts without network access or secrets. PR #12 and Work Core `ctx_bafe9c9f4eed` record successful representative authenticated Jupiter/Helius probes. Missing safety and owner-concentration evidence remains unknown and blocks downstream decisions; probe success does not establish complete live-data readiness.
 
 ## Architecture
 
@@ -112,7 +112,7 @@ GitHub Actions runs the same validation and retains the deterministic backtest r
 
 ## Roadmap
 
-1. Run authenticated read-only provider probes and record timestamped response fixtures.
+1. Extend the completed representative read-only probes into sanitized, reproducible offline evidence replay and explicit missing-evidence reports.
 2. Supply independent deployer-history, bonding-curve, and social-signal providers without fabricating missing values.
 3. Add replayable provider data with survivorship-bias, latency, and failed-transaction modeling.
 4. Add PostgreSQL persistence, external audit anchoring, and operational telemetry.

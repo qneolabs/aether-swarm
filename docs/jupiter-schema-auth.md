@@ -1,8 +1,9 @@
 # Jupiter schema and authentication policy
 
-AS-001 task `task_3cae7b5867ee`. Reviewed 2026-09-16 against main
-`a759c81a5df46c6168aecb3826e95a20ac1fc88a`. This is a documented-policy and
-mock-tested implementation checkpoint, not representative live compatibility.
+AS-001 tasks `task_3cae7b5867ee` and `task_c86c6ffcfb0e`. Reconciled against
+PR #12 main `dfa06f4c85a86ac95fa225c262d65f301bcc4acf` and production Work Core
+pause context `ctx_bafe9c9f4eed`. Representative authenticated read-only probes
+passed; complete decision evidence and live execution remain unavailable.
 
 ## Authentication
 
@@ -34,17 +35,18 @@ without it. The meanings and current project treatment are:
 | --- | --- | --- |
 | `true` | Flagged suspicious | Consensus veto |
 | `false` | Explicit negative flag | Continue other checks; not proof of safety |
-| Omitted | Not flagged in documented schema | Reject research snapshot under existing explicit-boolean policy |
-| Null or malformed | Invalid flag evidence | Reject research snapshot |
+| Omitted or null | No explicit safety attestation | Preserve as null/unknown in snapshot; consensus rejects |
+| Malformed nonboolean | Invalid flag evidence | Reject research snapshot |
 
-The stricter merged PR #7 policy is preserved intentionally. A valid documented
-provider response can therefore be rejected by AS-001. This does not constitute
-a parsing bug or permission to invent `false`. Supporting an absent flag in a
-future capture diagnostic must retain `not_flagged` separately from safety
-eligibility and requires an explicit policy change before downstream use.
+PR #12 moved the explicit-attestation requirement to consensus so the read-only
+adapter can retain incomplete diagnostic observations. The adapter never invents
+`false` for an omitted flag. Both authority booleans use the same null/unknown
+representation. Consensus rejects incomplete safety attestations before owner
+concentration can certify a candidate. This supersedes the earlier adapter-level
+rejection described by PR #11 while retaining fail-closed downstream behavior.
 
-Other conditional audit fields and five-minute data remain required by the
-research adapter. Missing values are rejected rather than defaulted. Jupiter
+Other required fields, including the diagnostic holder percentage and five-minute
+data, still reject when missing rather than defaulting. Jupiter
 holder percentages remain diagnostics with unspecified semantics; they cannot
 certify owner concentration. The token update time is not proof of concentration
 observation time or coherent chain state.
@@ -52,10 +54,19 @@ observation time or coherent chain state.
 ## Verification and next boundary
 
 Mocks cover key configuration combinations, rejection before requests, both
-authenticated GET endpoints, 401/403 redaction, and the existing absent/malformed
-audit rejection and suspicious-token veto. Original provider fixtures are unchanged.
+authenticated GET endpoints, 401/403 redaction, omitted/null audit preservation,
+malformed audit rejection, incomplete-attestation rejection and suspicious-token
+veto. Helius degrades the exact observed largest-accounts RPC error -32600 to
+unknown concentration; unrelated RPC errors propagate.
 
-No portal login, real keys, live-provider requests or representative captures were
-used. Authenticated capture remains unverified and needs separately authorized
-scope. Live policy remains false, approval denies all, and signer/broadcaster
-adapters remain disabled. API credentials never authorize trading.
+Work Core events `evt_39e034fb102c` and `evt_7893c5758786` record successful Jupiter
+and Helius representative probes on reviewed head
+`3b2d7bc65cd9dc50109234456dc77d605cef0a99`. Event `evt_0d967dde88e2` records merge
+verification and successful main CI run `35031913369`. These are recorded probe
+outcomes, not a fresh credential check or a claim of broad token coverage.
+
+Unavailable safety/concentration evidence remained unknown and non-certifying.
+The configuration-only status command still cannot establish authentication or
+data readiness. Live policy remains false, approval denies all, and signer and
+broadcaster remain disabled. API credentials never authorize trading. xAI is not
+required for this milestone and remains unused.
