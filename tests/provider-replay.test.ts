@@ -56,6 +56,33 @@ test("unrelated RPC errors reject Helius rather than becoming unknown success", 
   assert.ok(report.blockers.includes("HELIUS_ADAPTER_REJECTED"));
 });
 
+test("unrelated adapter failures do not hide independently detectable safety or time blockers", async () => {
+  const v = await fixture();
+  Object.assign(v.jupiter.tokens[0].audit, { isSus: true, mintAuthorityDisabled: false });
+  v.jupiter.tokens[0].mcap = "bad";
+  v.jupiter.tokens[0].updatedAt = "2026-09-05T11:00:00Z";
+  v.helius.largestAccountsErrorCode = -32000;
+  v.helius.asset.token_info.freeze_authority = "ActiveAuthority";
+  const report = await replayProviderEvidence(JSON.stringify(v));
+  assert.deepEqual(report.adapters, { jupiter: "rejected", helius: "rejected" });
+  for (const code of ["JUPITER_SUSPICIOUS_FLAGGED", "JUPITER_MINT_AUTHORITY_ACTIVE", "JUPITER_UPDATE_STALE", "HELIUS_FREEZE_AUTHORITY_ACTIVE"]) {
+    assert.ok(report.blockers.includes(code), code);
+  }
+  assert.equal(report.paperFillCreated, false);
+});
+
+test("diagnostics never attribute another mint's flags to the requested mint", async () => {
+  const v = await fixture(); v.jupiter.tokens[0].id = "different-mint";
+  v.jupiter.tokens[0].audit.isSus = true;
+  v.helius.asset.id = "different-mint";
+  v.helius.asset.token_info.freeze_authority = "ActiveAuthority";
+  const report = await replayProviderEvidence(JSON.stringify(v));
+  assert.ok(report.blockers.includes("JUPITER_REQUESTED_MINT_MISSING"));
+  assert.ok(report.blockers.includes("HELIUS_REQUESTED_MINT_MISSING"));
+  assert.ok(!report.blockers.includes("JUPITER_SUSPICIOUS_FLAGGED"));
+  assert.ok(!report.blockers.includes("HELIUS_FREEZE_AUTHORITY_ACTIVE"));
+});
+
 test("explicit unsafe flags are reported alongside disagreement and concentration blockers", async () => {
   const v = await fixture(); Object.assign(v.jupiter.tokens[0].audit, { isSus: true, mintAuthorityDisabled: false, freezeAuthorityDisabled: false });
   const report = await replayProviderEvidence(JSON.stringify(v));

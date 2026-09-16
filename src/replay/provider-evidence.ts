@@ -100,6 +100,38 @@ export async function replayProviderEvidence(text: string) {
   const h: HeliusChainSnapshot | undefined = outcomes[1].status === "fulfilled" ? outcomes[1].value : undefined;
   if (!j) blockers.add("JUPITER_ADAPTER_REJECTED");
   if (!h) blockers.add("HELIUS_ADAPTER_REJECTED");
+  // An unrelated malformed market field must not hide independently readable safety flags.
+  // Diagnose only responses identifying the requested mint; never promote adapter success.
+  const rawToken = bundle.jupiter.tokens.find(entry => object(entry) && entry.id === bundle.mint);
+  const rawAsset = bundle.helius.asset.id === bundle.mint ? bundle.helius.asset : undefined;
+  const audit = object(rawToken) && object(rawToken.audit) ? rawToken.audit : undefined;
+  const tokenInfo = rawAsset && object(rawAsset.token_info) ? rawAsset.token_info : undefined;
+  if (!rawToken) blockers.add("JUPITER_REQUESTED_MINT_MISSING");
+  if (!rawAsset) blockers.add("HELIUS_REQUESTED_MINT_MISSING");
+  if (rawToken && !audit) blockers.add("JUPITER_AUDIT_UNAVAILABLE");
+  if (rawAsset && !tokenInfo) blockers.add("HELIUS_AUTHORITY_EVIDENCE_UNAVAILABLE");
+  if (!j) {
+    blockers.add("JUPITER_OWNER_CONCENTRATION_UNAVAILABLE");
+    if (audit) {
+      for (const [field, label] of [["mintAuthorityDisabled", "MINT_AUTHORITY"], ["freezeAuthorityDisabled", "FREEZE_AUTHORITY"], ["isSus", "SUSPICIOUS"]] as const) {
+        const value = audit[field];
+        if (value === null || value === undefined) blockers.add(`JUPITER_${label}_UNKNOWN`);
+        else if (typeof value !== "boolean") blockers.add(`JUPITER_${label}_INVALID`);
+        else if (field === "isSus" ? value : !value) blockers.add(`JUPITER_${label}_${field === "isSus" ? "FLAGGED" : "ACTIVE"}`);
+      }
+    }
+  }
+  if (!h) {
+    blockers.add("HELIUS_OWNER_CONCENTRATION_UNAVAILABLE");
+    if (tokenInfo) {
+      for (const [field, label] of [["mint_authority", "MINT_AUTHORITY"], ["freeze_authority", "FREEZE_AUTHORITY"]] as const) {
+        const value = tokenInfo[field];
+        if (value === null) continue;
+        if (typeof value === "string" && value.trim()) blockers.add(`HELIUS_${label}_ACTIVE`);
+        else blockers.add(`HELIUS_${label}_INVALID`);
+      }
+    }
+  }
   for (const [provider, snapshot] of [["JUPITER", j], ["HELIUS", h]] as const) {
     if (!snapshot) continue;
     for (const [field, label] of [["mintAuthorityRevoked", "MINT_AUTHORITY"], ["freezeAuthorityRevoked", "FREEZE_AUTHORITY"]] as const) {
@@ -116,9 +148,12 @@ export async function replayProviderEvidence(text: string) {
   if (j) {
     if (j.suspicious === null) blockers.add("JUPITER_SUSPICIOUS_UNKNOWN");
     if (j.suspicious === true) blockers.add("JUPITER_SUSPICIOUS_FLAGGED");
-    if (!timestamp(j.providerUpdatedAt)) blockers.add("JUPITER_UPDATE_TIME_INVALID");
+  }
+  if (object(rawToken)) {
+    const providerUpdatedAt = j?.providerUpdatedAt ?? rawToken.updatedAt;
+    if (!timestamp(providerUpdatedAt)) blockers.add("JUPITER_UPDATE_TIME_INVALID");
     else {
-      const updated = Date.parse(j.providerUpdatedAt);
+      const updated = Date.parse(providerUpdatedAt);
       if (now.getTime() - updated > maxAgeMs) blockers.add("JUPITER_UPDATE_STALE");
       if (updated - now.getTime() > maxFutureMs || updated > Date.parse(bundle.collectedAt.jupiter)) blockers.add("JUPITER_UPDATE_FUTURE");
     }
