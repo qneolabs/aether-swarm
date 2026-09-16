@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "kind": "synthetic",
+  "mint": "So11111111111111111111111111111111111111112",
+  "referenceTime": "2026-09-05T12:01:00.000Z",
+  "collectedAt": {
+    "helius": "2026-09-05T12:00:58.000Z",
+    "jupiter": "2026-09-05T12:00:58.000Z"
+  },
+  "jupiter": {
+    "tokens": [
+      {
+        "id": "So11111111111111111111111111111111111111112",
+        "symbol": "AETH",
+        "createdAt": "2026-09-05T11:45:00Z",
+        "updatedAt": "2026-09-05T12:00:55Z",
+        "firstPool": {
+          "createdAt": "2026-09-05T11:47:00Z"
+        },
+        "usdPrice": 0.0042,
+        "mcap": 310000,
+        "liquidity": 48000,
+        "holderCount": 850,
+        "organicScore": 82.5,
+        "organicScoreLabel": "high",
+        "isVerified": true,
+        "audit": {
+          "topHoldersPercentage": 21
+        },
+        "stats5m": {
+          "buyVolume": 18000,
+          "sellVolume": 10000
+        }
+      }
+    ],
+    "prices": {
+      "So11111111111111111111111111111111111111112": {
+        "createdAt": "2026-09-05T11:45:00Z",
+        "liquidity": 48000,
+        "usdPrice": 0.00421,
+        "blockId": 348004023,
+        "decimals": 6,
+        "priceChange24h": 4.2
+      }
+    }
+  },
+  "helius": {
+    "supply": {
+      "value": {
+        "amount": "1000000000000"
+      }
+    },
+    "asset": {
+      "id": "So11111111111111111111111111111111111111112",
+      "last_indexed_slot": 348004025,
+      "token_info": {
+        "supply": "1000000000000",
+        "decimals": 6,
+        "mint_authority": null,
+        "freeze_authority": null
+      }
+    },
+    "slot": 348004026,
+    "largestAccountsErrorCode": -32600
+  }
+}

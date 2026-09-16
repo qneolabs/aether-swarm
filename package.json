@@ -14,6 +14,7 @@
     "readiness": "tsx src/cli/readiness.ts",
     "shadow": "tsx src/cli/shadow.ts",
     "providers:status": "tsx src/cli/provider-status.ts",
+    "replay:evidence": "tsx src/cli/replay-evidence.ts",
     "validate": "pnpm run check && pnpm test && pnpm run build"
   },
   "engines": {

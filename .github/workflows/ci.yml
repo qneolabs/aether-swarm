@@ -21,6 +21,7 @@ jobs:
       - run: pnpm run validate
       - run: pnpm run readiness
       - run: pnpm run shadow
+      - run: pnpm run replay:evidence
       - run: pnpm run backtest
       - name: Upload deterministic backtest report
         uses: actions/upload-artifact@v7
